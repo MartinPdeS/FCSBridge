@@ -3,7 +3,7 @@
 import struct
 import numpy as np
 import pytest
-from FCSBridge import read_fcs
+from FCSBridge import FCSReader, read_fcs
 
 
 def instrument_bytes(*, signature, order, mixed=False):
@@ -88,3 +88,18 @@ def test_double_and_uint64_mixed_precision(tmp_path):
     path.write_bytes(prefix + struct.pack("<dQdQ", exact, 2**53 + 1, -exact, 17))
     with pytest.raises(ValueError, match="represented exactly"):
         read_fcs(path=path)
+
+
+def test_bounded_reader_exposes_raw_metadata_and_owned_columns(tmp_path):
+    """Preserve keyword spelling, escaped delimiters and masked integer values after close."""
+    path = tmp_path / "bounded.fcs"
+    path.write_bytes(instrument_bytes(signature="FCS3.2", order=">", mixed=True))
+    with FCSReader(path=path) as reader:
+        assert reader.delimiter == "|"
+        assert reader.keywords["$COM"] == "A|B"
+        assert reader.data_start == 512
+        values = reader.column_copy(index=1, count=1)
+    assert values.flags.owndata
+    np.testing.assert_array_equal(values, [517])
+    with pytest.raises(RuntimeError, match="closed"):
+        reader.column_copy(index=0)

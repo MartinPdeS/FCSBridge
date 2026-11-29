@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import flowio
 import numpy as np
 from flowio.fcs_keywords import FCS_STANDARD_REQUIRED_KEYWORDS
-from ._records import read_records
+from ._records import FCSReader
 from .dataset import Channel, FCSDataset, as_dataset
 
 
@@ -24,11 +24,9 @@ def read_fcs(*, path):
     FCSDataset
         Stored event values without gain, time, log or compensation transforms.
     """
-    with Path(path).open("rb") as stream:
-        version = stream.read(6)
-        if version not in {b"FCS2.0", b"FCS3.0", b"FCS3.1", b"FCS3.2"}:
-            raise ValueError(f"Unsupported FCS signature {version!r}")
-        text, events = read_records(stream=stream, version=version)
+    with FCSReader(path=path) as reader:
+        text = {key.removeprefix("$").lower(): value for key, value in reader.keywords.items()}
+        events = reader.read_events()
     parameters = [{} for _ in range(int(text["par"]))]
     metadata = {}
     for key, value in text.items():

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import flowio
 import numpy as np
 from flowio.fcs_keywords import FCS_STANDARD_REQUIRED_KEYWORDS
+from ._records import read_records
 from .dataset import Channel, FCSDataset, as_dataset
 
 
@@ -16,7 +17,7 @@ def read_fcs(*, path):
     Parameters
     ----------
     path : path-like
-        Single-dataset FCS file supported by FlowIO.
+        Single list-mode dataset in FCS 2.0, 3.0, 3.1 or 3.2 format.
 
     Returns
     -------
@@ -24,13 +25,13 @@ def read_fcs(*, path):
         Stored event values without gain, time, log or compensation transforms.
     """
     with Path(path).open("rb") as stream:
-        source = flowio.FlowData(stream)
-        events = source.as_array(preprocess=False)
-    if len(events) != source.event_count:
-        raise ValueError("DATA length differs from the declared event count")
-    parameters = [{} for _ in range(source.channel_count)]
+        version = stream.read(6)
+        if version not in {b"FCS2.0", b"FCS3.0", b"FCS3.1", b"FCS3.2"}:
+            raise ValueError(f"Unsupported FCS signature {version!r}")
+        text, events = read_records(stream=stream, version=version)
+    parameters = [{} for _ in range(int(text["par"]))]
     metadata = {}
-    for key, value in source.text.items():
+    for key, value in text.items():
         match = re.fullmatch(r"p([1-9][0-9]*)([a-z]+)", key)
         if match and int(match[1]) <= len(parameters):
             parameters[int(match[1]) - 1][match[2]] = value

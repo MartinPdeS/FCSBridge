@@ -1,0 +1,12 @@
+[
+  {
+    "name": "latest",
+    "version": "latest",
+    "url": "https://martinpdes.github.io/FCSBridge/docs/latest"
+  },
+  {
+    "name": "v0.1.0",
+    "version": "v0.1.0",
+    "url": "https://martinpdes.github.io/FCSBridge/docs/v0.1.0"
+  }
+]

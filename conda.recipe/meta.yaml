@@ -1,0 +1,28 @@
+package:
+  name: fcsbridge
+  version: "0.1.0"
+source:
+  path: ..
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation
+requirements:
+  host:
+    - python {{ PY_VER }}*
+    - setuptools >=77
+    - wheel
+    - pip
+  run:
+    - python >=3.10
+    - flowio >=1.4,<2
+    - numpy >=1.23
+    - pandas >=1.5
+test:
+  imports:
+    - FCSBridge
+about:
+  home: https://github.com/MartinPdeS/FCSBridge
+  license: MIT
+  license_file: LICENSE
+  summary: Read and write flow cytometry event tables with Python.

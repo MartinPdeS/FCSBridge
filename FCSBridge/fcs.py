@@ -1,0 +1,137 @@
+"""Read stored event values and write single-dataset FCS 3.1 files."""
+
+import re
+import warnings
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import flowio
+import numpy as np
+from flowio.fcs_keywords import FCS_STANDARD_REQUIRED_KEYWORDS
+from .dataset import Channel, FCSDataset, as_dataset
+
+
+def read_fcs(*, path):
+    """Read one FCS dataset.
+
+    Parameters
+    ----------
+    path : path-like
+        Single-dataset FCS file supported by FlowIO.
+
+    Returns
+    -------
+    FCSDataset
+        Stored event values without gain, time, log or compensation transforms.
+    """
+    with Path(path).open("rb") as stream:
+        source = flowio.FlowData(stream)
+        events = source.as_array(preprocess=False)
+    if len(events) != source.event_count:
+        raise ValueError("DATA length differs from the declared event count")
+    parameters = [{} for _ in range(source.channel_count)]
+    metadata = {}
+    for key, value in source.text.items():
+        match = re.fullmatch(r"p([1-9][0-9]*)([a-z]+)", key)
+        if match and int(match[1]) <= len(parameters):
+            parameters[int(match[1]) - 1][match[2]] = value
+        elif key not in FCS_STANDARD_REQUIRED_KEYWORDS:
+            metadata[key] = value
+    channels = [Channel(name=item.pop("n"), marker=item.pop("s", ""), parameters=item) for item in parameters]
+    return FCSDataset(events=events, channels=channels, metadata=metadata)
+
+
+def write_fcs(*, path, data, channels=None):
+    """Write raw events as linear float32 FCS 3.1 using an atomic replacement.
+
+    Parameters
+    ----------
+    path : path-like
+        Destination file.
+    data : FCSDataset, pandas.DataFrame or array_like
+        Real values shaped (events, channels). Float32 rounding issues a warning.
+    channels : sequence of str, optional
+        Required detector names for array input. DataFrames use their column names.
+    """
+    dataset = as_dataset(data=data, channels=channels)
+    supported = {
+        "abrt",
+        "btim",
+        "cells",
+        "com",
+        "cyt",
+        "cytsn",
+        "date",
+        "etim",
+        "exp",
+        "fil",
+        "inst",
+        "lost",
+        "op",
+        "plateid",
+        "platename",
+        "proj",
+        "smno",
+        "spill",
+        "spillover",
+        "src",
+        "sys",
+        "timestep",
+        "vol",
+        "wellid",
+    }
+    metadata = {key: value for key, value in dataset.metadata.items() if key in supported}
+    omitted = set(dataset.metadata) - metadata.keys()
+    names = {channel.name for channel in dataset.channels}
+    for key in ("spillover", "spill"):
+        if key in metadata:
+            parts = metadata[key].split(",")
+            size = int(parts[0])
+            detectors = parts[1 : 1 + size]
+            coefficients = np.asarray(parts[1 + size :], dtype=float)
+            if (
+                size < 1
+                or len(detectors) != len(set(detectors))
+                or not set(detectors) <= names
+                or len(coefficients) != size * size
+                or not np.isfinite(coefficients).all()
+            ):
+                raise ValueError("Invalid named spillover matrix")
+    # Spillover axes are identified by detector name within the keyword itself.
+    for index, channel in enumerate(dataset.channels, start=1):
+        decades = channel.parameters.get("e", "0,0")
+        if any(float(value) != 0 for value in decades.split(",")):
+            raise ValueError("Log-encoded raw channels cannot be written as linear float32")
+        for suffix, value in channel.parameters.items():
+            if suffix in {"g", "r", "v", "f", "l", "o", "p", "t", "d", "calibration"}:
+                metadata[f"p{index}{suffix}"] = value
+            elif suffix not in {"b", "e", "n", "s"}:
+                omitted.add(f"p{index}{suffix}")
+    if omitted:
+        warnings.warn(
+            "FCS export omits unsupported keywords: " + ", ".join(sorted(omitted)), UserWarning, stacklevel=2
+        )
+    if not len(dataset.events):
+        raise ValueError("Writing FCS requires at least one event")
+    with np.errstate(over="ignore", invalid="ignore"):
+        values = dataset.events.astype(np.float32, copy=False)
+    if np.any(np.isfinite(dataset.events) & ~np.isfinite(values)):
+        raise ValueError("Event value outside the finite float32 range")
+    if dataset.events.dtype.kind in "iu":
+        with np.errstate(invalid="ignore"):
+            rounded = not np.array_equal(values.astype(dataset.events.dtype), dataset.events)
+    else:
+        rounded = not np.array_equal(values, dataset.events, equal_nan=True)
+    if rounded:
+        warnings.warn("FCS export rounds event values to float32", UserWarning, stacklevel=2)
+    destination = Path(path)
+    with TemporaryDirectory(dir=destination.parent) as directory:
+        temporary = Path(directory) / "output.fcs"
+        with temporary.open("wb") as stream:
+            flowio.create_fcs(
+                stream,
+                values.ravel(),
+                [channel.name for channel in dataset.channels],
+                [channel.marker for channel in dataset.channels],
+                metadata,
+            )
+        temporary.replace(destination)

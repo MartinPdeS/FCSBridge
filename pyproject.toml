@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "FCSBridge"
+version = "0.1.0"
+description = "Read and write flow cytometry event tables with Python"
+readme = "README.rst"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Martin Poinsinet de Sivry-Houle"}]
+dependencies = ["FlowIO>=1.4,<2", "numpy>=1.23", "pandas>=1.5"]
+keywords = ["flow cytometry", "FCS", "event tables"]
+
+[project.urls]
+Repository = "https://github.com/MartinPdeS/FCSBridge"
+Documentation = "https://martinpdes.github.io/FCSBridge/"
+
+[project.optional-dependencies]
+release = ["martinpdes-maintenance==0.2.3"]
+testing = ["martinpdes-maintenance[testing]==0.2.3"]
+documentation = ["MartinPdeS-docs>=0.4.0,<0.5"]
+dev = ["martinpdes-maintenance[quality]==0.2.3"]
+
+[tool.setuptools]
+packages = ["FCSBridge"]
+
+[tool.mps-maintenance]
+version-file = "FCSBridge/_version.py"
+version-method = "literal"
+conda-recipe = "conda.recipe/meta.yaml"
+citation = "CITATION.cff"
+zenodo = ".zenodo.json"
+
+[dependency-groups]
+readme = ["martinpdes-maintenance @ git+https://github.com/MartinPdeS/MartinPdeS-maintenance.git@1f47c0ca92f8d6fd7440190aa16c7bea662cd26d"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+
+[tool.ruff.lint.isort]
+no-lines-before = ["standard-library", "third-party", "first-party", "local-folder"]

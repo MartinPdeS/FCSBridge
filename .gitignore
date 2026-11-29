@@ -1,0 +1,46 @@
+
+# Ignore all
+/*
+!AGENTS.md
+
+# Except ...
+!.github
+!conda.recipe
+!conda.recipe/meta.yaml
+!FCSBridge
+!development
+!docs
+!tests
+!tools
+!tools/*.py
+!.flake8
+!.gitignore
+!.pre-commit-config.yaml
+!LICENSE
+!meta.yaml
+!pyproject.toml
+!README.rst
+!notebook.ipynb
+!CMakeLists.txt
+!Makefile
+!pytest.ini
+!.coveragerc
+!CHANGELOG.md
+!CITATION.cff
+!.zenodo.json
+!CONTRIBUTING.md
+
+# But ignore docs/build inside docs and code
+docs/build/
+docs/source/gallery/
+
+# Compiled files in the project
+*__pycache__*
+*.DS_Store*
+*.so*
+*.a*
+
+!/readme.yml
+
+!/USAGE.rst
+!MANIFEST.in

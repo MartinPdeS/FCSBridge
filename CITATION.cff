@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use FCSBridge in your research, please cite this software."
+title: FCSBridge
+type: software
+authors:
+  - family-names: "Poinsinet de Sivry-Houle"
+    given-names: "Martin"
+license: MIT
+repository-code: "https://github.com/MartinPdeS/FCSBridge"
+version: "0.1.0"

@@ -1,0 +1,6 @@
+introduction: |-
+  Convert flow cytometry event tables between FCS, pandas, NumPy and CSV.
+  Keep detector order, marker labels and acquisition metadata with your measurements.
+quickstart:
+  title: Write a DataFrame as FCS
+  source: docs/examples/dataframe_to_fcs.py

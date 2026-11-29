@@ -1,0 +1,5 @@
+include AGENTS.md CITATION.cff CONTRIBUTING.md Makefile USAGE.rst pytest.ini readme.yml .coveragerc .zenodo.json
+recursive-include tests *.py *.rst *.fcs LICENSE-fcsparser
+recursive-include docs *.py *.rst
+prune docs/build
+recursive-include conda.recipe *.yaml

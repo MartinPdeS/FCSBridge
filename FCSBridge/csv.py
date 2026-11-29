@@ -46,7 +46,12 @@ def write_csv(*, path, data, channels=None, include_metadata=False):
                 "sha256": checksum,
                 "dtype": dataset.events.dtype.str,
                 "channels": [
-                    {"name": channel.name, "marker": channel.marker, "parameters": dict(channel.parameters)}
+                    {
+                        "name": channel.name,
+                        "marker": channel.marker,
+                        "parameters": dict(channel.parameters),
+                        "storage_dtype": channel.storage_dtype,
+                    }
                     for channel in dataset.channels
                 ],
                 "metadata": dict(dataset.metadata),

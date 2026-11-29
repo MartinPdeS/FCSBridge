@@ -4,6 +4,7 @@ import mmap
 import os
 import re
 from decimal import Decimal
+from operator import index as integer_index
 from pathlib import Path
 import numpy as np
 
@@ -19,13 +20,20 @@ def _decode_keywords(*, raw):
     if not end or text[end + 1 :].strip(" \r\n\t\0"):
         raise ValueError("Unterminated FCS TEXT")
     body = text[1:end]
-    # A doubled delimiter inside a keyword value represents one literal delimiter.
-    tokens = re.findall(
-        f"(?:{re.escape(delimiter * 2)}|[^{re.escape(delimiter)}])*{re.escape(delimiter)}", body + delimiter
-    )
-    fields = [token[:-1].replace(delimiter * 2, delimiter) for token in tokens]
-    keys = fields[::2]
-    if len(fields) % 2 or any(delimiter in key for key in keys):
+    # Split at the end of the keyword first. An escaped delimiter at the
+    # beginning of its value then belongs unambiguously to that value.
+    separator = re.escape(delimiter)
+    pair = re.compile(f"([^{separator}]+){separator}((?:{separator}{separator}|[^{separator}])*){separator}")
+    payload = body + delimiter
+    position = 0
+    fields = []
+    while position < len(payload):
+        match = pair.match(payload, position)
+        if match is None:
+            break
+        fields.extend((match[1], match[2].replace(delimiter * 2, delimiter)))
+        position = match.end()
+    if position != len(payload):
         # Some Apogee files write empty optional values between standard keywords.
         fields = body.split(delimiter)
         if len(fields) % 2 or not all(key.startswith("$") for key in fields[::2]):
@@ -109,8 +117,14 @@ class FCSReader:
                 raise ValueError("DATA offsets disagree with the FCS record size and event count")
             self._mapping = mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ)
             self._records = np.ndarray(count, dtype=record_type, buffer=self._mapping, offset=start)
+            self.channel_names = tuple(metadata.get(f"p{i}n", f"P{i}") for i in range(1, channels + 1))
+            self.storage_dtypes = tuple(dtype.name for dtype in formats)
             self._masks = masks
-            self._matrix_dtype = np.result_type(*formats) if version == b"FCS3.2" else np.dtype("float64")
+            self._matrix_dtype = (
+                np.result_type(*formats)
+                if version == b"FCS3.2" or np.dtype("uint64").name in self.storage_dtypes
+                else np.dtype("float64")
+            )
 
     def __enter__(self):
         """Return the open reader."""
@@ -156,13 +170,54 @@ class FCSReader:
         """Copy all events into a numerical matrix shaped (events, channels)."""
         if self._records is None:
             raise RuntimeError("File is closed.")
-        events = np.empty((len(self._records), len(self._masks)), dtype=self._matrix_dtype)
-        for index, mask in enumerate(self._masks):
-            values = self.column_copy(index=index)
-            events[:, index] = values
+        return self._event_block(indices=range(len(self._masks)), start=0, count=len(self._records))
+
+    def iter_events(self, *, channels=None, chunk_size=50_000):
+        """Yield owned matrices in stored units, in the requested channel order.
+
+        Parameters
+        ----------
+        channels : sequence of str, optional
+            Unique detector names. Defaults to all channels in acquisition order.
+        chunk_size : int
+            Maximum number of events per block. Must be positive.
+
+        Yields
+        ------
+        numpy.ndarray
+            Shape (events in block, selected channels). Consume inside the reader context.
+        """
+        if self._records is None:
+            raise RuntimeError("File is closed.")
+        size = integer_index(chunk_size)
+        if size <= 0:
+            raise ValueError("chunk_size must be positive")
+        if channels is None:
+            indices = range(len(self._masks))
+        else:
+            if isinstance(channels, str):
+                raise ValueError("Supply a sequence of detector names")
+            names = tuple(channels)
+            if not names or len(names) != len(set(names)):
+                raise ValueError("Supply one or more distinct detector names")
+            positions = {name: i for i, name in enumerate(self.channel_names)}
+            if len(positions) != len(self.channel_names):
+                raise ValueError("Named reads require unique detector names")
+            indices = [positions[name] for name in names]
+        total = len(self._records)
+        for start in range(0, total, size):
+            yield self._event_block(indices=indices, start=start, count=min(size, total - start))
+
+    def _event_block(self, *, indices, start, count):
+        """Decode selected records into a common matrix with exact integer checks."""
+        events = np.empty((count, len(indices)), dtype=self._matrix_dtype)
+        for output_index, index in enumerate(indices):
+            mask = self._masks[index]
+            values = self.column_copy(index=index, start=start, count=count)
+            events[:, output_index] = values
             if mask is not None and values.dtype.itemsize == 8 and events.dtype.kind == "f":
                 with np.errstate(invalid="ignore"):
-                    if not np.array_equal(events[:, index].astype(values.dtype), values):
+                    if not np.array_equal(events[:, output_index].astype(values.dtype), values):
                         raise ValueError(
                             "Mixed FCS record cannot be represented exactly in one numerical matrix"
                         )

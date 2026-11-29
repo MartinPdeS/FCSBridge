@@ -3,7 +3,8 @@
 import struct
 import numpy as np
 import pytest
-from FCSBridge import FCSReader, read_fcs
+from FCSBridge import Channel, FCSDataset, FCSReader, read_fcs, write_fcs
+from FCSBridge.fcs import _encode_segments
 
 
 def instrument_bytes(*, signature, order, mixed=False):
@@ -103,3 +104,57 @@ def test_bounded_reader_exposes_raw_metadata_and_owned_columns(tmp_path):
     np.testing.assert_array_equal(values, [517])
     with pytest.raises(RuntimeError, match="closed"):
         reader.column_copy(index=0)
+
+
+@pytest.mark.parametrize("version", ["2.0", "3.0", "3.1", "3.2"])
+def test_export_layout_for_revision(tmp_path, version):
+    """Check revision-specific keywords and inclusive offsets against file bytes."""
+    path = tmp_path / "export.fcs"
+    write_fcs(path=path, data=[[1.25, -8], [16, 0.5]], channels=["X", "Y"], version=version, cytometer="Cube")
+    binary = path.read_bytes()
+    assert binary[:10] == f"FCS{version}    ".encode()
+    begin_text, end_text, start, end, analysis, analysis_end = [
+        int(binary[i : i + 8]) for i in range(10, 58, 8)
+    ]
+    assert analysis == analysis_end == 0
+    tokens = binary[begin_text + 1 : end_text].decode("ascii").split("|")
+    keywords = dict(zip(tokens[::2], tokens[1::2], strict=True))
+    assert keywords["$CYT"] == "Cube"
+    assert keywords["$BYTEORD"] == "1,2,3,4" and keywords["$DATATYPE"] == "F"
+    assert keywords["$TOT"] == keywords["$PAR"] == "2"
+    assert ("$P1G" in keywords) == (version in {"3.0", "3.1"})
+    assert keywords["$MODE"] == "L"
+    assert ("$BEGINSTEXT" in keywords) == (version in {"3.0", "3.1"})
+    if version == "2.0":
+        assert "$BEGINDATA" not in keywords and "$ENDDATA" not in keywords
+        assert len(binary) == end + 1
+    else:
+        assert (int(keywords["$BEGINDATA"]), int(keywords["$ENDDATA"])) == (start, end)
+        assert binary[end + 1 :] == b"00000000"
+    assert binary[start : end + 1] == struct.pack("<4f", 1.25, -8, 16, 0.5)
+    np.testing.assert_array_equal(read_fcs(path=path).events, [[1.25, -8], [16, 0.5]])
+
+
+@pytest.mark.parametrize(
+    ("version", "name", "reason"),
+    [("1.0", "X", "version"), ("3.2", "X", "CYT"), ("2.0", "µ", "ASCII"), ("3.0", "µ", "ASCII")],
+)
+def test_unrepresentable_export_preserves_destination(tmp_path, version, name, reason):
+    """Report incompatible export requests before replacing an existing file."""
+    path = tmp_path / "existing.fcs"
+    path.write_bytes(b"existing")
+    with pytest.raises(ValueError, match=reason):
+        write_fcs(path=path, data=[[1]], channels=[name], version=version)
+    assert path.read_bytes() == b"existing"
+
+
+def test_legacy_size_limit_and_float_gain(tmp_path):
+    """Refuse overflowing FCS 2.0 offsets and incompatible float gain metadata."""
+    with pytest.raises(ValueError, match="eight-digit"):
+        _encode_segments(version="2.0", keywords={"$PAR": 1}, data_size=100_000_000)
+    sample = FCSDataset(
+        events=[[1]], channels=[Channel(name="X", parameters={"g": "2"})], metadata={"cyt": "Cube"}
+    )
+    for version in ("2.0", "3.2"):
+        with pytest.raises(ValueError, match="gain"):
+            write_fcs(path=tmp_path / "sample.fcs", data=sample, version=version)

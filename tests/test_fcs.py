@@ -1,10 +1,12 @@
 """FCS conversion against instrument measurements and independent binary decoding."""
 
+import struct
 from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
 from FCSBridge import Channel, FCSDataset, read_fcs, write_fcs
+from FCSBridge.fcs import _encode_segments
 
 FIXTURE = Path(__file__).parent / "data" / "cyflow_cube_8.fcs"
 
@@ -84,3 +86,32 @@ def test_gain_and_time_stay_in_stored_units(tmp_path):
     np.testing.assert_array_equal(restored.events, [[40, 75]])
     assert restored.channels[0].parameters["g"] == "4"
     assert restored.metadata["timestep"] == "0.01"
+
+
+def test_native_writer_bytes(tmp_path):
+    """Check UTF-8 TEXT boundaries, escaped metadata and event-major IEEE bytes."""
+
+    sample = FCSDataset(
+        events=np.array([[1.25, -2.5], [4, 0.125]], dtype=">f4", order="F"),
+        channels=[Channel(name="X"), Channel(name="Y", marker="|µ|FITC|")],
+        metadata={"spill": "2,X,Y,1,0,0,1"},
+    )
+    path = tmp_path / "native.fcs"
+    write_fcs(path=path, data=sample)
+    binary = path.read_bytes()
+    text_start, text_end, start, end = (int(binary[i : i + 8]) for i in range(10, 42, 8))
+    assert binary[end + 1 :] == b"00000000" and start == text_end + 1
+    text = binary[text_start:start]
+    assert text[:1] == b"/" and "/$P2S/|µ|FITC|/".encode() in text
+    assert b"/SPILL/2,X,Y,1,0,0,1/" in text
+    assert binary[start : end + 1] == struct.pack("<4f", 1.25, -2.5, 4, 0.125)
+    assert read_fcs(path=path).channels[1].marker == "|µ|FITC|"
+
+
+def test_large_data_offsets():
+    """A DATA end beyond eight digits uses both TEXT offsets and zero HEADER offsets."""
+    header, text = _encode_segments(keywords={"$PAR": 1}, data_size=100_000_000, version="3.1")
+    assert len(header) == 58
+    start = len(header) + len(text)
+    assert [int(header[i : i + 8]) for i in (10, 18, 26, 34)] == [58, start - 1, 0, 0]
+    assert f"|$BEGINDATA|{start}|$ENDDATA|{start + 99_999_999}|".encode() in text

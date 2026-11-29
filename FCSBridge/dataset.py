@@ -19,11 +19,14 @@ class Channel:
         Optional stain or display label ($PnS).
     parameters : mapping of str to str
         Lowercase FCS parameter suffixes, e.g. 'r' for detector range.
+    storage_dtype : str, optional
+        Original unsigned or floating NumPy dtype for preservation exports.
     """
 
     name: str
     marker: str = ""
     parameters: Mapping[str, str] = field(default_factory=dict)
+    storage_dtype: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.name, str) or not self.name.strip():

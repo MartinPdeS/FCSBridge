@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FCSBridge.dataset &#8212; FCSBridge 0.3.0 documentation</title>
+    <title>FCSBridge.dataset &#8212; FCSBridge 0.3.1 documentation</title>
   
   
   
@@ -32,6 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/default.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=a8cc01cd" />
+    <link rel="stylesheet" type="text/css" href="../../_static/branding.css?v=18e3f762" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -39,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=f129cdf0"></script>
+    <script src="../../_static/documentation_options.js?v=5869b996"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -47,7 +48,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FCSBridge/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -58,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.0" />
+  <meta name="docsearch:version" content="0.3.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -128,11 +129,9 @@
     
     
     
-    <img src="../../_static/icon.png" class="logo__image only-dark" alt=""/>
-    <img src="../../_static/icon.png" class="logo__image only-light pst-js-only" alt=""/>
+    <img src="../../_static/logo.svg" class="logo__image only-dark" alt="FCSBridge"/>
+    <img src="../../_static/logo.svg" class="logo__image only-light pst-js-only" alt="FCSBridge"/>
   
-  
-    <p class="title logo__title">FCSBridge</p>
   
 </a></div>
     
@@ -146,6 +145,33 @@
 <nav>
   <ul class="bd-navbar-elements navbar-nav">
     
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../start.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api.html">
+    API
+  </a>
+</li>
+
   </ul>
 </nav></div>
       
@@ -281,6 +307,33 @@
 <nav>
   <ul class="bd-navbar-elements navbar-nav">
     
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../start.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api.html">
+    API
+  </a>
+</li>
+
   </ul>
 </nav></div>
           
@@ -433,7 +486,7 @@
 
 
 <div class="viewcode-block" id="Channel">
-<a class="viewcode-back" href="../../index.html#FCSBridge.Channel">[docs]</a>
+<a class="viewcode-back" href="../../api.html#FCSBridge.Channel">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Channel</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Describe one event column.</span>
@@ -465,7 +518,7 @@
 
 
 <div class="viewcode-block" id="FCSDataset">
-<a class="viewcode-back" href="../../index.html#FCSBridge.FCSDataset">[docs]</a>
+<a class="viewcode-back" href="../../api.html#FCSBridge.FCSDataset">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FCSDataset</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Store raw event values with ordered channels and acquisition metadata.</span>
@@ -498,7 +551,7 @@
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"metadata"</span><span class="p">,</span> <span class="n">MappingProxyType</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">)))</span>
 
 <div class="viewcode-block" id="FCSDataset.to_dataframe">
-<a class="viewcode-back" href="../../index.html#FCSBridge.FCSDataset.to_dataframe">[docs]</a>
+<a class="viewcode-back" href="../../api.html#FCSBridge.FCSDataset.to_dataframe">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_dataframe</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Copy measurements into a labeled event table.</span>
 
@@ -511,7 +564,7 @@
 
 
 <div class="viewcode-block" id="FCSDataset.select_events">
-<a class="viewcode-back" href="../../index.html#FCSBridge.FCSDataset.select_events">[docs]</a>
+<a class="viewcode-back" href="../../api.html#FCSBridge.FCSDataset.select_events">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">select_events</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mask</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Filter the event axis while retaining acquisition metadata.</span>
 
@@ -532,7 +585,7 @@
 
 
 <div class="viewcode-block" id="FCSDataset.reorder_channels">
-<a class="viewcode-back" href="../../index.html#FCSBridge.FCSDataset.reorder_channels">[docs]</a>
+<a class="viewcode-back" href="../../api.html#FCSBridge.FCSDataset.reorder_channels">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reorder_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Reorder measurements and the associated channel descriptions together.</span>
 

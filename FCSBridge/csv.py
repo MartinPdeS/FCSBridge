@@ -46,8 +46,8 @@ def write_csv(*, path, data, channels=None, include_metadata=False):
                 "sha256": checksum,
                 "dtype": dataset.events.dtype.str,
                 "channels": [
-                    dict(name=c.name, marker=c.marker, parameters=dict(c.parameters))
-                    for c in dataset.channels
+                    {"name": channel.name, "marker": channel.marker, "parameters": dict(channel.parameters)}
+                    for channel in dataset.channels
                 ],
                 "metadata": dict(dataset.metadata),
             }
@@ -88,7 +88,7 @@ def read_csv(*, path, include_metadata=False):
                 text, dtype=manifest["dtype"] if manifest else None, float_precision="round_trip"
             )
     if not isinstance(frame.index, pd.RangeIndex):
-        raise ValueError("CSV rows contain more fields than the header")
+        raise ValueError("CSV rows contain more fields than the header")  # noqa: TRY004 -- malformed file content
     if manifest is None:
         if frame.empty:
             frame = frame.astype(float)

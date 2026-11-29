@@ -3,3 +3,4 @@ recursive-include tests *.py *.rst *.fcs LICENSE-fcsparser
 recursive-include docs *.py *.rst
 prune docs/build
 recursive-include conda.recipe *.yaml
+recursive-include docs/images *.svg *.png

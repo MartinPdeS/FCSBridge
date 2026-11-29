@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="FCSBridge">
+  <rect x="1" y="1" width="638" height="158" rx="32" fill="#f0f8f5" stroke="#b6d0ca" stroke-width="2"/>
+  <g transform="translate(16 16)"><rect width="128" height="128" rx="29" fill="#113543"/>
+  <path d="M17 83h94" stroke="#dafff3" stroke-width="7" stroke-linecap="round"/>
+  <path d="M37 97V38m54 59V38" fill="none" stroke="#47ddc3" stroke-width="8" stroke-linecap="round"/>
+  <path d="M14 72Q28 66 37 40Q62 91 91 40Q101 64 114 70" fill="none" stroke="#47ddc3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="45" r="9" fill="#ffae65"/></g>
+  <text x="170" y="108" font-family="Avenir Next, Helvetica, Arial, sans-serif" font-size="87" font-weight="700" letter-spacing="-4" fill="#113543">FCS<tspan fill="#117769">Bridge</tspan></text>
+</svg>

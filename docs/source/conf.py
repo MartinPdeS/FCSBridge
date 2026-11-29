@@ -10,8 +10,9 @@ globals().update(
         include_gallery=False,
         html_theme_options={"check_switcher": False},
         version="auto",
-        logo="",
-        favicon="",
+        logo="../images/icon.png",
+        logo_text="FCSBridge",
+        favicon="../images/favicon.png",
     )
 )
 

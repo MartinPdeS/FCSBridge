@@ -1,6 +1,10 @@
 FCSBridge
 =========
 
+.. image:: https://raw.githubusercontent.com/MartinPdeS/FCSBridge/HEAD/docs/images/logo.png
+   :alt: FCSBridge logo
+   :width: 100%
+
 .. list-table::
    :width: 100%
    :widths: 35 65

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="FCSBridge favicon">
+  <rect width="32" height="32" rx="7" fill="#113543"/>
+  <path d="M4 21h24M9 25V10q7 14 14 0v15" fill="none" stroke="#58e3c9" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="16" cy="10" r="2.6" fill="#ffae65"/>
+</svg>

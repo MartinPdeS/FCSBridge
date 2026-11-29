@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>FCSBridge &#8212; FCSBridge 0.2.0 documentation</title>
+    <title>FCSBridge &#8212; FCSBridge 0.3.0 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=95e61db4"></script>
+    <script src="_static/documentation_options.js?v=f129cdf0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -48,7 +48,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FCSBridge/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -417,7 +417,7 @@ the detector names. For a NumPy matrix pass an ordered list via
 </div>
 <p>Use <code class="docutils literal notranslate"><span class="pre">sample.events</span></code> for the raw NumPy matrix. The reader leaves time ticks,
 gain and logarithmic channel encodings in their stored units. The writer
-produces single-dataset linear float32 FCS 3.1, warns about rounding and
+defaults to single-dataset linear float32 FCS 3.1, warns about rounding and
 unsupported keywords, and rejects overflow and log-encoded channels.
 Named spillover matrices keep their own detector axis order when event
 columns are reordered. The reader normalizes primary TEXT keyword names to
@@ -434,7 +434,16 @@ The reader supports little- and big-endian unsigned 8-, 16-, 32- and 64-bit
 integers, IEEE float32 and float64. For FCS 3.2, channel-specific
 <code class="docutils literal notranslate"><span class="pre">$PnDATATYPE</span></code> overrides the dataset type. Mixed records must fit exactly
 in a common NumPy dtype. Histogram files, packed bit fields, ASCII event
-data, and FCS 1.0 are unsupported. Exports use FCS 3.1 for every input revision.</p>
+data, and FCS 1.0 are unsupported. Choose an export revision explicitly when the receiving software requires one:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"legacy.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">subset</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"2.0"</span><span class="p">)</span>
+<span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"modern.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">subset</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"3.2"</span><span class="p">,</span> <span class="n">cytometer</span><span class="o">=</span><span class="s2">"CyFlow Cube 8"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>By default, all four output revisions store linear float32 measurements. FCS 2.0 and
+3.0 exports use ASCII metadata. FCS 2.0 requires DATA offsets to fit in eight
+decimal digits. FCS 3.2 requires an instrument identifier from the dataset
+metadata or the cytometer argument. FCS 2.0 and 3.2 float exports reject non-unit
+channel gains to preserve the meaning of stored values.</p>
 <p>For legacy instrument files, an exclusive DATA end offset is accepted when
 the event count, record width and available bytes agree. Integer channel
 ranges can be written as integral decimals. Values are masked according
@@ -450,12 +459,44 @@ index labels and the FlowCyPy units dictionary are outside this conversion.</p>
 </pre></div>
 </div>
 </section>
+<section id="inspecting-and-preserving-an-acquisition">
+<h2>Inspecting and preserving an acquisition<a class="headerlink" href="#inspecting-and-preserving-an-acquisition" title="Link to this heading">#</a></h2>
+<p>Inspect an export before choosing its target revision. The report contains
+lowercase keyword names in three groups. Preserved fields keep their values,
+regenerated fields describe the output layout or an override, and omitted
+fields are absent from the output. The writer checks event values during export.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSReader</span><span class="p">,</span> <span class="n">inspect_fcs_export</span><span class="p">,</span> <span class="n">read_fcs</span><span class="p">,</span> <span class="n">write_fcs</span>
+
+<span class="n">sample</span> <span class="o">=</span> <span class="n">read_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"acquisition.fcs"</span><span class="p">)</span>
+<span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"3.1"</span><span class="p">,</span> <span class="n">preserve_dtype</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">inspect_fcs_export</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">omitted</span><span class="p">)</span>
+<span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"subset.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Preservation mode writes the original channel widths, unsigned counts, double
+precision values and integer amplification metadata. For array inputs it uses
+the NumPy dtype. Mixed integer and floating-point records require version 3.2.
+The event matrix must be able to represent the channel values exactly.
+The default export remains linear float32.</p>
+<p>Named compensation axes retain their order when event columns move. For Apogee
+recordings, unambiguous one-based parameter indices are resolved at import.
+An instrument-wide identity matrix referring to absent channels is reported
+as omitted. An unresolved nonidentity matrix causes export to fail.</p>
+<p>For large recordings, process one owned array at a time. Each block contains
+at most the requested number of events, in the requested detector order.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">FCSReader</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"acquisition.fcs"</span><span class="p">)</span> <span class="k">as</span> <span class="n">reader</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">reader</span><span class="o">.</span><span class="n">iter_events</span><span class="p">(</span><span class="n">channels</span><span class="o">=</span><span class="p">[</span><span class="s2">"FSC-A"</span><span class="p">,</span> <span class="s2">"SSC-A"</span><span class="p">],</span> <span class="n">chunk_size</span><span class="o">=</span><span class="mi">50_000</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
 <section id="module-FCSBridge">
 <span id="python-api"></span><h2>Python API<a class="headerlink" href="#module-FCSBridge" title="Link to this heading">#</a></h2>
 <p>Exchange flow cytometry event tables between FCS, pandas, NumPy and CSV.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="FCSBridge.Channel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Channel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">marker</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/dataset.html#Channel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.Channel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Channel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">marker</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storage_dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/dataset.html#Channel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.Channel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Describe one event column.</p>
 <dl class="field-list simple">
@@ -464,6 +505,7 @@ index labels and the FlowCyPy units dictionary are outside this conversion.</p>
 <li><p><strong>name</strong> (<em>str</em>) – Unique detector name ($PnN).</p></li>
 <li><p><strong>marker</strong> (<em>str</em>) – Optional stain or display label ($PnS).</p></li>
 <li><p><strong>parameters</strong> (<em>mapping</em><em> of </em><em>str to str</em>) – Lowercase FCS parameter suffixes, e.g. ‘r’ for detector range.</p></li>
+<li><p><strong>storage_dtype</strong> (<em>str</em><em>, </em><em>optional</em>) – Original unsigned or floating NumPy dtype for preservation exports.</p></li>
 </ul>
 </dd>
 </dl>
@@ -480,6 +522,42 @@ index labels and the FlowCyPy units dictionary are outside this conversion.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="FCSBridge.Channel.parameters">
 <span class="sig-name descname"><span class="pre">parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.Channel.parameters" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.Channel.storage_dtype">
+<span class="sig-name descname"><span class="pre">storage_dtype</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#FCSBridge.Channel.storage_dtype" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="FCSBridge.ExportReport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ExportReport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">preserved</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omitted</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regenerated</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#ExportReport"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.ExportReport" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Keyword names in normalized lowercase, grouped by their treatment on export.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>preserved</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>omitted</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>regenerated</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.ExportReport.omitted">
+<span class="sig-name descname"><span class="pre">omitted</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.ExportReport.omitted" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.ExportReport.preserved">
+<span class="sig-name descname"><span class="pre">preserved</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.ExportReport.preserved" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.ExportReport.regenerated">
+<span class="sig-name descname"><span class="pre">regenerated</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.ExportReport.regenerated" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -603,11 +681,43 @@ the read-only mapping immediately after the last column read.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="FCSBridge.FCSReader.iter_events">
+<span class="sig-name descname"><span class="pre">iter_events</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/_records.html#FCSReader.iter_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSReader.iter_events" title="Link to this definition">#</a></dt>
+<dd><p>Yield owned matrices in stored units, in the requested channel order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>channels</strong> (<em>sequence</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Unique detector names. Defaults to all channels in acquisition order.</p></li>
+<li><p><strong>chunk_size</strong> (<em>int</em>) – Maximum number of events per block. Must be positive.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Yields<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>numpy.ndarray</em> – Shape (events in block, selected channels). Consume inside the reader context.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="FCSBridge.FCSReader.read_events">
 <span class="sig-name descname"><span class="pre">read_events</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/_records.html#FCSReader.read_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSReader.read_events" title="Link to this definition">#</a></dt>
 <dd><p>Copy all events into a numerical matrix shaped (events, channels).</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="FCSBridge.inspect_fcs_export">
+<span class="sig-name descname"><span class="pre">inspect_fcs_export</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'3.1'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cytometer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preserve_dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#inspect_fcs_export"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.inspect_fcs_export" title="Link to this definition">#</a></dt>
+<dd><p>Preview metadata handling with the same options as write_fcs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Preserved, omitted and regenerated keyword names. Numerical conversion
+is checked when event values are written.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#FCSBridge.ExportReport" title="FCSBridge.ExportReport">ExportReport</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -665,14 +775,18 @@ the read-only mapping immediately after the last column read.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="FCSBridge.write_fcs">
-<span class="sig-name descname"><span class="pre">write_fcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#write_fcs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.write_fcs" title="Link to this definition">#</a></dt>
-<dd><p>Write raw events as linear float32 FCS 3.1 using an atomic replacement.</p>
+<span class="sig-name descname"><span class="pre">write_fcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'3.1'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cytometer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preserve_dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#write_fcs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.write_fcs" title="Link to this definition">#</a></dt>
+<dd><p>Write stored event values to list-mode FCS using an atomic replacement.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> (<em>path-like</em>) – Destination file.</p></li>
 <li><p><strong>data</strong> (<a class="reference internal" href="#FCSBridge.FCSDataset" title="FCSBridge.FCSDataset"><em>FCSDataset</em></a><em>, </em><em>pandas.DataFrame</em><em> or </em><em>array_like</em>) – Real values shaped (events, channels). Float32 rounding issues a warning.</p></li>
 <li><p><strong>channels</strong> (<em>sequence</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Required detector names for array input. DataFrames use their column names.</p></li>
+<li><p><strong>version</strong> (<em>{&quot;2.0&quot;</em><em>, </em><em>&quot;3.0&quot;</em><em>, </em><em>&quot;3.1&quot;</em><em>, </em><em>&quot;3.2&quot;}</em><em>, </em><em>optional</em>) – Target revision, default “3.1”. Legacy exports use ASCII metadata.</p></li>
+<li><p><strong>cytometer</strong> (<em>str</em><em>, </em><em>optional</em>) – Instrument identifier for $CYT. FCS 3.2 requires this argument or a
+nonempty “cyt” entry in the dataset metadata.</p></li>
+<li><p><strong>preserve_dtype</strong> (<em>bool</em><em>, </em><em>optional</em>) – Retain original channel encodings and require exact numerical representation.</p></li>
 </ul>
 </dd>
 </dl>
@@ -737,11 +851,19 @@ the read-only mapping immediately after the last column read.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#using-fcsbridge">Using FCSBridge</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fcs-version-compatibility">FCS version compatibility</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flowcypy-event-tables">FlowCyPy event tables</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-and-preserving-an-acquisition">Inspecting and preserving an acquisition</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-FCSBridge">Python API</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.Channel"><code class="docutils literal notranslate"><span class="pre">Channel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.Channel.marker"><code class="docutils literal notranslate"><span class="pre">Channel.marker</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.Channel.name"><code class="docutils literal notranslate"><span class="pre">Channel.name</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.Channel.parameters"><code class="docutils literal notranslate"><span class="pre">Channel.parameters</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.Channel.storage_dtype"><code class="docutils literal notranslate"><span class="pre">Channel.storage_dtype</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.ExportReport"><code class="docutils literal notranslate"><span class="pre">ExportReport</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.ExportReport.omitted"><code class="docutils literal notranslate"><span class="pre">ExportReport.omitted</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.ExportReport.preserved"><code class="docutils literal notranslate"><span class="pre">ExportReport.preserved</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.ExportReport.regenerated"><code class="docutils literal notranslate"><span class="pre">ExportReport.regenerated</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSDataset"><code class="docutils literal notranslate"><span class="pre">FCSDataset</span></code></a><ul class="nav section-nav flex-column">
@@ -756,9 +878,11 @@ the read-only mapping immediately after the last column read.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader"><code class="docutils literal notranslate"><span class="pre">FCSReader</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader.close"><code class="docutils literal notranslate"><span class="pre">FCSReader.close()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader.column_copy"><code class="docutils literal notranslate"><span class="pre">FCSReader.column_copy()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader.iter_events"><code class="docutils literal notranslate"><span class="pre">FCSReader.iter_events()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader.read_events"><code class="docutils literal notranslate"><span class="pre">FCSReader.read_events()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.inspect_fcs_export"><code class="docutils literal notranslate"><span class="pre">inspect_fcs_export()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.read_csv"><code class="docutils literal notranslate"><span class="pre">read_csv()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.read_fcs"><code class="docutils literal notranslate"><span class="pre">read_fcs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.write_csv"><code class="docutils literal notranslate"><span class="pre">write_csv()</span></code></a></li>
@@ -773,7 +897,7 @@ the read-only mapping immediately after the last column read.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.2.0/docs/source/index.rst">
+    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.3.0/docs/source/index.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

@@ -4,3 +4,4 @@ recursive-include docs *.py *.rst
 prune docs/build
 recursive-include conda.recipe *.yaml
 recursive-include docs/images *.svg *.png
+recursive-include docs/source/_static *.svg *.png *.css

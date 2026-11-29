@@ -10,10 +10,10 @@ globals().update(
         include_gallery=False,
         html_theme_options={"check_switcher": False},
         version="auto",
-        logo="../images/icon.png",
-        logo_text="FCSBridge",
-        favicon="../images/favicon.png",
+        logo="_static/logo.svg",
+        logo_text="",
+        logo_alt_text="FCSBridge",
+        html_css_files=["branding.css"],
+        favicon="_static/favicon.png",
     )
 )
-
-html_static_path = [path for path in html_static_path if path != "_static"]

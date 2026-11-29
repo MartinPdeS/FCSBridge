@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>FCSBridge &#8212; FCSBridge 0.1.0 documentation</title>
+    <title>FCSBridge &#8212; FCSBridge 0.2.0 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=38b66d78"></script>
+    <script src="_static/documentation_options.js?v=95e61db4"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -48,7 +48,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FCSBridge/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0" />
+  <meta name="docsearch:version" content="0.2.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -563,6 +563,53 @@ index labels and the FlowCyPy units dictionary are outside this conversion.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="FCSBridge.FCSReader">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FCSReader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/_records.html#FCSReader"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSReader" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Access raw metadata and bounded event columns from one list-mode file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>path-like</em>) – FCS 2.0, 3.0, 3.1 or 3.2 file. Use a context manager to release
+the read-only mapping immediately after the last column read.</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="FCSBridge.FCSReader.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/_records.html#FCSReader.close"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSReader.close" title="Link to this definition">#</a></dt>
+<dd><p>Release mapped records. Previously returned arrays remain usable.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FCSBridge.FCSReader.column_copy">
+<span class="sig-name descname"><span class="pre">column_copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/_records.html#FCSReader.column_copy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSReader.column_copy" title="Link to this definition">#</a></dt>
+<dd><p>Copy stored values from a zero-based channel, applying its range mask.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>index</strong> (<em>int</em>) – Zero-based channel position.</p></li>
+<li><p><strong>start</strong> (<em>int</em>) – First event, using Python slice indexing.</p></li>
+<li><p><strong>count</strong> (<em>int</em><em>, </em><em>optional</em>) – Slice stop relative to the remaining events.</p></li>
+<li><p><strong>dtype</strong> (<em>numpy dtype</em><em>, </em><em>optional</em>) – Output type. Defaults to the channel’s stored type.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Owned one-dimensional array in stored channel units.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FCSBridge.FCSReader.read_events">
+<span class="sig-name descname"><span class="pre">read_events</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/_records.html#FCSReader.read_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSReader.read_events" title="Link to this definition">#</a></dt>
+<dd><p>Copy all events into a numerical matrix shaped (events, channels).</p>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="FCSBridge.read_csv">
 <span class="sig-name descname"><span class="pre">read_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_metadata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/csv.html#read_csv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.read_csv" title="Link to this definition">#</a></dt>
@@ -706,6 +753,12 @@ index labels and the FlowCyPy units dictionary are outside this conversion.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSDataset.to_dataframe"><code class="docutils literal notranslate"><span class="pre">FCSDataset.to_dataframe()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader"><code class="docutils literal notranslate"><span class="pre">FCSReader</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader.close"><code class="docutils literal notranslate"><span class="pre">FCSReader.close()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader.column_copy"><code class="docutils literal notranslate"><span class="pre">FCSReader.column_copy()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader.read_events"><code class="docutils literal notranslate"><span class="pre">FCSReader.read_events()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.read_csv"><code class="docutils literal notranslate"><span class="pre">read_csv()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.read_fcs"><code class="docutils literal notranslate"><span class="pre">read_fcs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.write_csv"><code class="docutils literal notranslate"><span class="pre">write_csv()</span></code></a></li>
@@ -720,7 +773,7 @@ index labels and the FlowCyPy units dictionary are outside this conversion.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.1.0/docs/source/index.rst">
+    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.2.0/docs/source/index.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

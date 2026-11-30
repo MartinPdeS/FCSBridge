@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Python API &#8212; FCSBridge 0.3.1 documentation</title>
+    <title>Python API &#8212; FCSBridge 0.4.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=5869b996"></script>
+    <script src="_static/documentation_options.js?v=1437fa6d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FCSBridge/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -496,6 +496,156 @@
   <section id="python-api">
 <h1>Python API<a class="headerlink" href="#python-api" title="Link to this heading">#</a></h1>
 <p>Import these functions and types directly from FCSBridge.</p>
+<section id="inspecting-acquisitions">
+<h2>Inspecting acquisitions<a class="headerlink" href="#inspecting-acquisitions" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="FCSBridge.inspect_fcs">
+<span class="sig-name descname"><span class="pre">inspect_fcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#inspect_fcs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.inspect_fcs" title="Link to this definition">#</a></dt>
+<dd><p>Inspect a single acquisition without decoding event values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>path-like</em>) – Single list-mode FCS file.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Metadata independent of the closed file mapping.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#FCSBridge.AcquisitionSummary" title="FCSBridge.AcquisitionSummary">AcquisitionSummary</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="FCSBridge.AcquisitionSummary">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">AcquisitionSummary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event_count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#AcquisitionSummary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.AcquisitionSummary" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Primary acquisition metadata and detector descriptors in stored column order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>version</strong> (<em>str</em>) – File signature, for example FCS3.1.</p></li>
+<li><p><strong>event_count</strong> (<em>int</em>) – Number of stored events.</p></li>
+<li><p><strong>channels</strong> (<em>tuple</em><em> of </em><a class="reference internal" href="#FCSBridge.Channel" title="FCSBridge.Channel"><em>Channel</em></a>) – Ordered descriptors with marker, storage dtype and parameter keywords.</p></li>
+<li><p><strong>metadata</strong> (<em>mapping</em><em> of </em><em>str to str</em>) – Acquisition keywords using the same normalization as read_fcs.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>version</strong> (<em>str</em>)</p></li>
+<li><p><strong>event_count</strong> (<em>int</em>)</p></li>
+<li><p><strong>channels</strong> (<em>tuple</em><em>[</em><a class="reference internal" href="#FCSBridge.Channel" title="FCSBridge.dataset.Channel"><em>Channel</em></a><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>metadata</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.AcquisitionSummary.channels">
+<span class="sig-name descname"><span class="pre">channels</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#FCSBridge.Channel" title="FCSBridge.dataset.Channel"><span class="pre">Channel</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.AcquisitionSummary.channels" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FCSBridge.AcquisitionSummary.cytometer">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cytometer</span></span><a class="headerlink" href="#FCSBridge.AcquisitionSummary.cytometer" title="Link to this definition">#</a></dt>
+<dd><p>Return the reported instrument identifier, or None when absent.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.AcquisitionSummary.event_count">
+<span class="sig-name descname"><span class="pre">event_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#FCSBridge.AcquisitionSummary.event_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.AcquisitionSummary.metadata">
+<span class="sig-name descname"><span class="pre">metadata</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.AcquisitionSummary.metadata" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.AcquisitionSummary.version">
+<span class="sig-name descname"><span class="pre">version</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#FCSBridge.AcquisitionSummary.version" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="FCSBridge.inspect_fcs_merge">
+<span class="sig-name descname"><span class="pre">inspect_fcs_merge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">paths</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/merge.html#inspect_fcs_merge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.inspect_fcs_merge" title="Link to this definition">#</a></dt>
+<dd><p>Compare file metadata without reading or combining events.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>paths</strong> (<em>iterable</em><em> of </em><em>path-like</em>) – Two or more files. The first defines detector order and reference values.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Per-file column mappings and conflicts. Checks detector descriptors,
+instrument identity, time step and compensation. Acquisition dates,
+run identifiers and event counts may differ. Matching reported metadata
+cannot establish identical sample preparation or instrument settings.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#FCSBridge.MergeReport" title="FCSBridge.MergeReport">MergeReport</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>OSError</strong><strong>, </strong><strong>ValueError</strong> – An input cannot be opened or decoded, or fewer than two files are supplied.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="FCSBridge.MergeReport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">MergeReport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">files</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/merge.html#MergeReport"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.MergeReport" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Input reports in acquisition order, including the reference file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>files</strong> (<em>tuple</em><em>[</em><a class="reference internal" href="#FCSBridge.MergeFileReport" title="FCSBridge.merge.MergeFileReport"><em>MergeFileReport</em></a><em>, </em><em>...</em><em>]</em>)</p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="FCSBridge.MergeReport.compatible">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">compatible</span></span><a class="headerlink" href="#FCSBridge.MergeReport.compatible" title="Link to this definition">#</a></dt>
+<dd><p>Return whether all compared metadata and detector layouts agree.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.MergeReport.files">
+<span class="sig-name descname"><span class="pre">files</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#FCSBridge.MergeFileReport" title="FCSBridge.merge.MergeFileReport"><span class="pre">MergeFileReport</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.MergeReport.files" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="FCSBridge.MergeFileReport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">MergeFileReport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">conflicts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/merge.html#MergeFileReport"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.MergeFileReport" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>One input path, zero-based indices into its columns, and detected conflicts.</p>
+<p>The indices map into reference detector order. An empty tuple indicates
+that a complete unambiguous mapping could not be constructed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>Path</em>)</p></li>
+<li><p><strong>column_indices</strong> (<em>tuple</em><em>[</em><em>int</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>conflicts</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.MergeFileReport.column_indices">
+<span class="sig-name descname"><span class="pre">column_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.MergeFileReport.column_indices" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.MergeFileReport.conflicts">
+<span class="sig-name descname"><span class="pre">conflicts</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.MergeFileReport.conflicts" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FCSBridge.MergeFileReport.path">
+<span class="sig-name descname"><span class="pre">path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Path</span></span><a class="headerlink" href="#FCSBridge.MergeFileReport.path" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
 <section id="reading-and-writing-fcs">
 <h2>Reading and writing FCS<a class="headerlink" href="#reading-and-writing-fcs" title="Link to this heading">#</a></h2>
 <dl class="py function">
@@ -583,6 +733,78 @@ is checked when event values are written.</p>
 </section>
 <section id="reading-selected-channels-in-blocks">
 <h2>Reading selected channels in blocks<a class="headerlink" href="#reading-selected-channels-in-blocks" title="Link to this heading">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="FCSBridge.FCSFile">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FCSFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#FCSFile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSFile" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Open one read-only acquisition for inspection and selective event access.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>path-like</em>) – Single list-mode FCS 2.0, 3.0, 3.1 or 3.2 file.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Opening reads the acquisition descriptors and maps the file. Event columns
+are decoded on request. Use a context manager or call close explicitly.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="FCSBridge.FCSFile.channels">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">channels</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#FCSBridge.Channel" title="FCSBridge.dataset.Channel"><span class="pre">Channel</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FCSBridge.FCSFile.channels" title="Link to this definition">#</a></dt>
+<dd><p>Detector descriptions in stored column order.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FCSBridge.FCSFile.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#FCSFile.close"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSFile.close" title="Link to this definition">#</a></dt>
+<dd><p>Release the mapping. Cached descriptors and returned arrays remain usable.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FCSBridge.FCSFile.iter_events">
+<span class="sig-name descname"><span class="pre">iter_events</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#FCSFile.iter_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSFile.iter_events" title="Link to this definition">#</a></dt>
+<dd><p>Iterate over owned blocks of raw measurements while the file is open.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>channels</strong> (<em>sequence</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Distinct detector names in output order. Defaults to acquisition order.</p></li>
+<li><p><strong>chunk_size</strong> (<em>int</em>) – Maximum number of events per block, greater than zero.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Yields<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>numpy.ndarray</em> – Stored values shaped (events in block, selected detectors).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FCSBridge.FCSFile.read">
+<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drop_spillover</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/fcs.html#FCSFile.read"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSFile.read" title="Link to this definition">#</a></dt>
+<dd><p>Copy stored measurements and their detector descriptions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>channels</strong> (<em>sequence</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Distinct detector names in output order. Defaults to all columns.</p></li>
+<li><p><strong>drop_spillover</strong> (<em>bool</em>) – Remove compensation metadata. When selecting channels, retaining
+compensation requires every named matrix axis to remain present.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Independent measurements shaped (events, selected detectors), in
+stored channel units and with the same matrix dtype as a full read.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#FCSBridge.FCSDataset" title="FCSBridge.FCSDataset">FCSDataset</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FCSBridge.FCSFile.summary">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#FCSBridge.AcquisitionSummary" title="FCSBridge.fcs.AcquisitionSummary"><span class="pre">AcquisitionSummary</span></a></span><a class="headerlink" href="#FCSBridge.FCSFile.summary" title="Link to this definition">#</a></dt>
+<dd><p>Cached acquisition descriptors, available after closing the file.</p>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="FCSBridge.FCSReader">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FCSReader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/_records.html#FCSReader"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSReader" title="Link to this definition">#</a></dt>
@@ -689,6 +911,27 @@ the read-only mapping immediately after the last column read.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Dataset in the requested detector order.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#FCSBridge.FCSDataset" title="FCSBridge.FCSDataset">FCSDataset</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FCSBridge.FCSDataset.select_channels">
+<span class="sig-name descname"><span class="pre">select_channels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drop_spillover</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/FCSBridge/dataset.html#FCSDataset.select_channels"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FCSBridge.FCSDataset.select_channels" title="Link to this definition">#</a></dt>
+<dd><p>Copy a subset of columns in the requested order, in their stored units.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>names</strong> (<em>sequence</em><em> of </em><em>str</em>) – One or more distinct detector names.</p></li>
+<li><p><strong>drop_spillover</strong> (<em>bool</em>) – Explicitly discard spill and spillover keywords. By default every
+compensation axis must remain in the selected channels.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>All events and the selected detector descriptions in column order.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#FCSBridge.FCSDataset" title="FCSBridge.FCSDataset">FCSDataset</a></p>
@@ -846,6 +1089,30 @@ the read-only mapping immediately after the last column read.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-acquisitions">Inspecting acquisitions</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.inspect_fcs"><code class="docutils literal notranslate"><span class="pre">inspect_fcs()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.AcquisitionSummary"><code class="docutils literal notranslate"><span class="pre">AcquisitionSummary</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.AcquisitionSummary.channels"><code class="docutils literal notranslate"><span class="pre">AcquisitionSummary.channels</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.AcquisitionSummary.cytometer"><code class="docutils literal notranslate"><span class="pre">AcquisitionSummary.cytometer</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.AcquisitionSummary.event_count"><code class="docutils literal notranslate"><span class="pre">AcquisitionSummary.event_count</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.AcquisitionSummary.metadata"><code class="docutils literal notranslate"><span class="pre">AcquisitionSummary.metadata</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.AcquisitionSummary.version"><code class="docutils literal notranslate"><span class="pre">AcquisitionSummary.version</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.inspect_fcs_merge"><code class="docutils literal notranslate"><span class="pre">inspect_fcs_merge()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.MergeReport"><code class="docutils literal notranslate"><span class="pre">MergeReport</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.MergeReport.compatible"><code class="docutils literal notranslate"><span class="pre">MergeReport.compatible</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.MergeReport.files"><code class="docutils literal notranslate"><span class="pre">MergeReport.files</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.MergeFileReport"><code class="docutils literal notranslate"><span class="pre">MergeFileReport</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.MergeFileReport.column_indices"><code class="docutils literal notranslate"><span class="pre">MergeFileReport.column_indices</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.MergeFileReport.conflicts"><code class="docutils literal notranslate"><span class="pre">MergeFileReport.conflicts</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.MergeFileReport.path"><code class="docutils literal notranslate"><span class="pre">MergeFileReport.path</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-and-writing-fcs">Reading and writing FCS</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.read_fcs"><code class="docutils literal notranslate"><span class="pre">read_fcs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.write_fcs"><code class="docutils literal notranslate"><span class="pre">write_fcs()</span></code></a></li>
@@ -859,6 +1126,14 @@ the read-only mapping immediately after the last column read.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-selected-channels-in-blocks">Reading selected channels in blocks</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSFile"><code class="docutils literal notranslate"><span class="pre">FCSFile</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSFile.channels"><code class="docutils literal notranslate"><span class="pre">FCSFile.channels</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSFile.close"><code class="docutils literal notranslate"><span class="pre">FCSFile.close()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSFile.iter_events"><code class="docutils literal notranslate"><span class="pre">FCSFile.iter_events()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSFile.read"><code class="docutils literal notranslate"><span class="pre">FCSFile.read()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSFile.summary"><code class="docutils literal notranslate"><span class="pre">FCSFile.summary</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader"><code class="docutils literal notranslate"><span class="pre">FCSReader</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader.close"><code class="docutils literal notranslate"><span class="pre">FCSReader.close()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSReader.column_copy"><code class="docutils literal notranslate"><span class="pre">FCSReader.column_copy()</span></code></a></li>
@@ -874,6 +1149,7 @@ the read-only mapping immediately after the last column read.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSDataset.events"><code class="docutils literal notranslate"><span class="pre">FCSDataset.events</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSDataset.metadata"><code class="docutils literal notranslate"><span class="pre">FCSDataset.metadata</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSDataset.reorder_channels"><code class="docutils literal notranslate"><span class="pre">FCSDataset.reorder_channels()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSDataset.select_channels"><code class="docutils literal notranslate"><span class="pre">FCSDataset.select_channels()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSDataset.select_events"><code class="docutils literal notranslate"><span class="pre">FCSDataset.select_events()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FCSBridge.FCSDataset.to_dataframe"><code class="docutils literal notranslate"><span class="pre">FCSDataset.to_dataframe()</span></code></a></li>
 </ul>
@@ -899,7 +1175,7 @@ the read-only mapping immediately after the last column read.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.3.1/docs/source/api.rst">
+    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.4.0/docs/source/api.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

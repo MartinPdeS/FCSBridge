@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Working with acquisitions &#8212; FCSBridge 0.3.1 documentation</title>
+    <title>Working with acquisitions &#8212; FCSBridge 0.4.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=5869b996"></script>
+    <script src="_static/documentation_options.js?v=1437fa6d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FCSBridge/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -585,6 +585,63 @@ at most the requested number of events, in the requested detector order.</p>
 </pre></div>
 </div>
 </section>
+<section id="inspect-and-compare-acquisitions">
+<h2>Inspect and compare acquisitions<a class="headerlink" href="#inspect-and-compare-acquisitions" title="Link to this heading">#</a></h2>
+<p>Inspect the file before choosing detector columns. The summary reads the primary
+keywords and validates the record layout without decoding event values. Channel
+ranges are available as the original FCS parameter strings.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">inspect_fcs</span><span class="p">,</span> <span class="n">inspect_fcs_merge</span>
+
+<span class="n">summary</span> <span class="o">=</span> <span class="n">inspect_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"first.fcs"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">version</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">event_count</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">cytometer</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">summary</span><span class="o">.</span><span class="n">channels</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">marker</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">storage_dtype</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"r"</span><span class="p">))</span>
+
+<span class="n">report</span> <span class="o">=</span> <span class="n">inspect_fcs_merge</span><span class="p">(</span><span class="n">paths</span><span class="o">=</span><span class="p">[</span><span class="s2">"first.fcs"</span><span class="p">,</span> <span class="s2">"second.fcs"</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">files</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">column_indices</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">conflicts</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The first file defines the reference column order. For example, if its channels
+are FSC-A and SSC-A and the second file stores SSC-A first, the second mapping is
+(1, 0). A mapping can still be available when marker labels or detector settings
+conflict. Check the report’s compatible flag before using the mapping. The report
+only compares recorded metadata and leaves the input files untouched.</p>
+</section>
+<section id="select-a-subset-of-detectors">
+<h2>Select a subset of detectors<a class="headerlink" href="#select-a-subset-of-detectors" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_fcs</span><span class="p">,</span> <span class="n">write_fcs</span>
+
+<span class="n">sample</span> <span class="o">=</span> <span class="n">read_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"first.fcs"</span><span class="p">)</span>
+<span class="n">selected</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">select_channels</span><span class="p">(</span><span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"SSC-A"</span><span class="p">,</span> <span class="s2">"FSC-A"</span><span class="p">])</span>
+<span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"subset.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">selected</span><span class="p">,</span> <span class="n">preserve_dtype</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A named spillover matrix retains its own axis order. If the selection removes
+an axis required by that matrix, selection raises an error. When an output
+without compensation metadata is intended, pass
+<code class="docutils literal notranslate"><span class="pre">drop_spillover=True</span></code> to discard both spillover keywords. This only removes
+metadata and leaves the stored measurements in the selected columns unchanged.</p>
+</section>
+<section id="working-with-an-open-file">
+<h2>Working with an open file<a class="headerlink" href="#working-with-an-open-file" title="Link to this heading">#</a></h2>
+<p>Use <a class="reference internal" href="api.html#FCSBridge.FCSFile" title="FCSBridge.FCSFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">FCSFile</span></code></a> when inspecting metadata and making several
+reads from one acquisition. Opening the file caches the summary. Calling
+<code class="docutils literal notranslate"><span class="pre">read(channels=...)</span></code> decodes only those detectors and applies the same
+spillover rules as <a class="reference internal" href="api.html#FCSBridge.FCSDataset.select_channels" title="FCSBridge.FCSDataset.select_channels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">select_channels()</span></code></a>.</p>
+<p>To process a large acquisition, consume the iterator inside the context.
+Each block is an independent NumPy array in stored units. Its columns follow
+the requested order. The last block can contain fewer events than the others.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSFile</span>
+
+<span class="k">with</span> <span class="n">FCSFile</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"simulation.fcs"</span><span class="p">)</span> <span class="k">as</span> <span class="n">acquisition</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">iter_events</span><span class="p">(</span><span class="n">channels</span><span class="o">=</span><span class="p">[</span><span class="s2">"FL1-A"</span><span class="p">],</span> <span class="n">chunk_size</span><span class="o">=</span><span class="mi">50_000</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">block</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Closing the file releases its mapping. Previously returned datasets, blocks
+and the cached summary can still be used.</p>
+</section>
 </section>
 
 
@@ -638,6 +695,9 @@ at most the requested number of events, in the requested detector order.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fcs-version-compatibility">FCS version compatibility</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flowcypy-event-tables">FlowCyPy event tables</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-and-preserving-an-acquisition">Inspecting and preserving an acquisition</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-and-compare-acquisitions">Inspect and compare acquisitions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#select-a-subset-of-detectors">Select a subset of detectors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#working-with-an-open-file">Working with an open file</a></li>
 </ul>
   </nav></div>
 
@@ -645,7 +705,7 @@ at most the requested number of events, in the requested detector order.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.3.1/docs/source/guide.rst">
+    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.4.0/docs/source/guide.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

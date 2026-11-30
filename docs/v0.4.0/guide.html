@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" data-theme="dark">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Working with acquisitions &#8212; FCSBridge 0.4.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "dark";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/default.css" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=a8cc01cd" />
+    <link rel="stylesheet" type="text/css" href="_static/branding.css?v=18e3f762" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="_static/documentation_options.js?v=1437fa6d"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'guide';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FCSBridge/documentation_page/version_switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="_static/favicon.png"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Conversion examples" href="examples.html" />
+    <link rel="prev" title="Getting started" href="start.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.4.0" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="dark">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="_static/logo.svg" class="logo__image only-dark" alt="FCSBridge"/>
+    <img src="_static/logo.svg" class="logo__image only-light pst-js-only" alt="FCSBridge"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="start.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FCSBridge" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FCSBridge/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FCSBridge" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="start.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FCSBridge" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FCSBridge/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FCSBridge" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Working with acquisitions</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="working-with-acquisitions">
+<h1>Working with acquisitions<a class="headerlink" href="#working-with-acquisitions" title="Link to this heading">#</a></h1>
+<section id="using-fcsbridge">
+<h2>Using FCSBridge<a class="headerlink" href="#using-fcsbridge" title="Link to this heading">#</a></h2>
+<p>Write one event per row and one detector per column. DataFrame columns supply
+the detector names. For a NumPy matrix pass an ordered list via
+<code class="docutils literal notranslate"><span class="pre">write_fcs(path=...,</span> <span class="pre">data=matrix,</span> <span class="pre">channels=[&quot;FSC-A&quot;,</span> <span class="pre">&quot;SSC-A&quot;])</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_fcs</span><span class="p">,</span> <span class="n">write_fcs</span>
+
+<span class="n">sample</span> <span class="o">=</span> <span class="n">read_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"acquisition.fcs"</span><span class="p">)</span>
+<span class="n">frame</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">to_dataframe</span><span class="p">()</span>
+<span class="n">subset</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">select_events</span><span class="p">(</span><span class="n">mask</span><span class="o">=</span><span class="n">frame</span><span class="p">[</span><span class="s2">"FSC-A"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">100</span><span class="p">)</span>
+<span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"subset.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">subset</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Use <code class="docutils literal notranslate"><span class="pre">sample.events</span></code> for the raw NumPy matrix. The reader leaves time ticks,
+gain and logarithmic channel encodings in their stored units. The writer
+defaults to single-dataset linear float32 FCS 3.1, warns about rounding and
+unsupported keywords, and rejects overflow and log-encoded channels.
+Named spillover matrices keep their own detector axis order when event
+columns are reordered. The reader normalizes primary TEXT keyword names to
+lowercase. ANALYSIS and supplemental TEXT segments are outside this conversion.</p>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">include_metadata=True</span></code> to both <code class="docutils literal notranslate"><span class="pre">write_csv</span></code> and <code class="docutils literal notranslate"><span class="pre">read_csv</span></code> to retain
+channel descriptors, acquisition keywords and numerical dtype in a checked
+JSON sidecar. After editing the CSV, read it as an ordinary event table and
+supply any required acquisition metadata explicitly.</p>
+</section>
+<section id="fcs-version-compatibility">
+<h2>FCS version compatibility<a class="headerlink" href="#fcs-version-compatibility" title="Link to this heading">#</a></h2>
+<p>Read single-dataset, binary list-mode FCS 2.0, 3.0, 3.1 and 3.2 files.
+The reader supports little- and big-endian unsigned 8-, 16-, 32- and 64-bit
+integers, IEEE float32 and float64. For FCS 3.2, channel-specific
+<code class="docutils literal notranslate"><span class="pre">$PnDATATYPE</span></code> overrides the dataset type. Mixed records must fit exactly
+in a common NumPy dtype. Histogram files, packed bit fields, ASCII event
+data, and FCS 1.0 are unsupported. Choose an export revision explicitly when the receiving software requires one:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"legacy.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">subset</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"2.0"</span><span class="p">)</span>
+<span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"modern.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">subset</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"3.2"</span><span class="p">,</span> <span class="n">cytometer</span><span class="o">=</span><span class="s2">"CyFlow Cube 8"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>By default, all four output revisions store linear float32 measurements. FCS 2.0 and
+3.0 exports use ASCII metadata. FCS 2.0 requires DATA offsets to fit in eight
+decimal digits. FCS 3.2 requires an instrument identifier from the dataset
+metadata or the cytometer argument. FCS 2.0 and 3.2 float exports reject non-unit
+channel gains to preserve the meaning of stored values.</p>
+<p>For legacy instrument files, an exclusive DATA end offset is accepted when
+the event count, record width and available bytes agree. Integer channel
+ranges can be written as integral decimals. Values are masked according
+to the declared channel range.</p>
+</section>
+<section id="flowcypy-event-tables">
+<h2>FlowCyPy event tables<a class="headerlink" href="#flowcypy-event-tables" title="Link to this heading">#</a></h2>
+<p>For a FlowCyPy EventDataFrame, select the numeric measurements for the FCS
+channels. Column magnitudes are exported in their existing units. Pandas
+index labels and the FlowCyPy units dictionary are outside this conversion.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">detector_table</span> <span class="o">=</span> <span class="n">event_frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="n">detector_names</span><span class="p">]</span>
+<span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"flowcypy.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">detector_table</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="inspecting-and-preserving-an-acquisition">
+<h2>Inspecting and preserving an acquisition<a class="headerlink" href="#inspecting-and-preserving-an-acquisition" title="Link to this heading">#</a></h2>
+<p>Inspect an export before choosing its target revision. The report contains
+lowercase keyword names in three groups. Preserved fields keep their values,
+regenerated fields describe the output layout or an override, and omitted
+fields are absent from the output. The writer checks event values during export.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSReader</span><span class="p">,</span> <span class="n">inspect_fcs_export</span><span class="p">,</span> <span class="n">read_fcs</span><span class="p">,</span> <span class="n">write_fcs</span>
+
+<span class="n">sample</span> <span class="o">=</span> <span class="n">read_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"acquisition.fcs"</span><span class="p">)</span>
+<span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"3.1"</span><span class="p">,</span> <span class="n">preserve_dtype</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">inspect_fcs_export</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">omitted</span><span class="p">)</span>
+<span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"subset.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Preservation mode writes the original channel widths, unsigned counts, double
+precision values and integer amplification metadata. For array inputs it uses
+the NumPy dtype. Mixed integer and floating-point records require version 3.2.
+The event matrix must be able to represent the channel values exactly.
+The default export remains linear float32.</p>
+<p>Named compensation axes retain their order when event columns move. For Apogee
+recordings, unambiguous one-based parameter indices are resolved at import.
+An instrument-wide identity matrix referring to absent channels is reported
+as omitted. An unresolved nonidentity matrix causes export to fail.</p>
+<p>For large recordings, process one owned array at a time. Each block contains
+at most the requested number of events, in the requested detector order.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">FCSReader</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"acquisition.fcs"</span><span class="p">)</span> <span class="k">as</span> <span class="n">reader</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">reader</span><span class="o">.</span><span class="n">iter_events</span><span class="p">(</span><span class="n">channels</span><span class="o">=</span><span class="p">[</span><span class="s2">"FSC-A"</span><span class="p">,</span> <span class="s2">"SSC-A"</span><span class="p">],</span> <span class="n">chunk_size</span><span class="o">=</span><span class="mi">50_000</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="inspect-and-compare-acquisitions">
+<h2>Inspect and compare acquisitions<a class="headerlink" href="#inspect-and-compare-acquisitions" title="Link to this heading">#</a></h2>
+<p>Inspect the file before choosing detector columns. The summary reads the primary
+keywords and validates the record layout without decoding event values. Channel
+ranges are available as the original FCS parameter strings.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">inspect_fcs</span><span class="p">,</span> <span class="n">inspect_fcs_merge</span>
+
+<span class="n">summary</span> <span class="o">=</span> <span class="n">inspect_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"first.fcs"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">version</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">event_count</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">cytometer</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">summary</span><span class="o">.</span><span class="n">channels</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">marker</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">storage_dtype</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"r"</span><span class="p">))</span>
+
+<span class="n">report</span> <span class="o">=</span> <span class="n">inspect_fcs_merge</span><span class="p">(</span><span class="n">paths</span><span class="o">=</span><span class="p">[</span><span class="s2">"first.fcs"</span><span class="p">,</span> <span class="s2">"second.fcs"</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">files</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">column_indices</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">conflicts</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The first file defines the reference column order. For example, if its channels
+are FSC-A and SSC-A and the second file stores SSC-A first, the second mapping is
+(1, 0). A mapping can still be available when marker labels or detector settings
+conflict. Check the report’s compatible flag before using the mapping. The report
+only compares recorded metadata and leaves the input files untouched.</p>
+</section>
+<section id="select-a-subset-of-detectors">
+<h2>Select a subset of detectors<a class="headerlink" href="#select-a-subset-of-detectors" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_fcs</span><span class="p">,</span> <span class="n">write_fcs</span>
+
+<span class="n">sample</span> <span class="o">=</span> <span class="n">read_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"first.fcs"</span><span class="p">)</span>
+<span class="n">selected</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">select_channels</span><span class="p">(</span><span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"SSC-A"</span><span class="p">,</span> <span class="s2">"FSC-A"</span><span class="p">])</span>
+<span class="n">write_fcs</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"subset.fcs"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">selected</span><span class="p">,</span> <span class="n">preserve_dtype</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A named spillover matrix retains its own axis order. If the selection removes
+an axis required by that matrix, selection raises an error. When an output
+without compensation metadata is intended, pass
+<code class="docutils literal notranslate"><span class="pre">drop_spillover=True</span></code> to discard both spillover keywords. This only removes
+metadata and leaves the stored measurements in the selected columns unchanged.</p>
+</section>
+<section id="working-with-an-open-file">
+<h2>Working with an open file<a class="headerlink" href="#working-with-an-open-file" title="Link to this heading">#</a></h2>
+<p>Use <a class="reference internal" href="api.html#FCSBridge.FCSFile" title="FCSBridge.FCSFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">FCSFile</span></code></a> when inspecting metadata and making several
+reads from one acquisition. Opening the file caches the summary. Calling
+<code class="docutils literal notranslate"><span class="pre">read(channels=...)</span></code> decodes only those detectors and applies the same
+spillover rules as <a class="reference internal" href="api.html#FCSBridge.FCSDataset.select_channels" title="FCSBridge.FCSDataset.select_channels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">select_channels()</span></code></a>.</p>
+<p>To process a large acquisition, consume the iterator inside the context.
+Each block is an independent NumPy array in stored units. Its columns follow
+the requested order. The last block can contain fewer events than the others.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSFile</span>
+
+<span class="k">with</span> <span class="n">FCSFile</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"simulation.fcs"</span><span class="p">)</span> <span class="k">as</span> <span class="n">acquisition</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">iter_events</span><span class="p">(</span><span class="n">channels</span><span class="o">=</span><span class="p">[</span><span class="s2">"FL1-A"</span><span class="p">],</span> <span class="n">chunk_size</span><span class="o">=</span><span class="mi">50_000</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">block</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Closing the file releases its mapping. Previously returned datasets, blocks
+and the cached summary can still be used.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="start.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Getting started</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="examples.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Conversion examples</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#using-fcsbridge">Using FCSBridge</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fcs-version-compatibility">FCS version compatibility</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flowcypy-event-tables">FlowCyPy event tables</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-and-preserving-an-acquisition">Inspecting and preserving an acquisition</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-and-compare-acquisitions">Inspect and compare acquisitions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#select-a-subset-of-detectors">Select a subset of detectors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#working-with-an-open-file">Working with an open file</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.4.0/docs/source/guide.rst">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/guide.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright Martin Poinsinet de Sivry-Houle.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

@@ -3,6 +3,22 @@ Python API
 
 Import these functions and types directly from FCSBridge.
 
+Inspecting acquisitions
+-----------------------
+
+.. autofunction:: FCSBridge.inspect_fcs
+
+.. autoclass:: FCSBridge.AcquisitionSummary
+   :members:
+
+.. autofunction:: FCSBridge.inspect_fcs_merge
+
+.. autoclass:: FCSBridge.MergeReport
+   :members:
+
+.. autoclass:: FCSBridge.MergeFileReport
+   :members:
+
 Reading and writing FCS
 -----------------------
 
@@ -17,6 +33,9 @@ Reading and writing FCS
 
 Reading selected channels in blocks
 -----------------------------------
+
+.. autoclass:: FCSBridge.FCSFile
+   :members:
 
 .. autoclass:: FCSBridge.FCSReader
    :members:

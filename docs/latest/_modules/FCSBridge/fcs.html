@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FCSBridge.fcs &#8212; FCSBridge 0.3.1 documentation</title>
+    <title>FCSBridge.fcs &#8212; FCSBridge 0.4.0 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=5869b996"></script>
+    <script src="../../_static/documentation_options.js?v=1437fa6d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -48,7 +48,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FCSBridge/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -483,10 +483,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._records</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSReader</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">Channel</span><span class="p">,</span> <span class="n">FCSDataset</span><span class="p">,</span> <span class="n">as_dataset</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">Channel</span><span class="p">,</span> <span class="n">FCSDataset</span><span class="p">,</span> <span class="n">_named_spillover</span><span class="p">,</span> <span class="n">_select_columns</span><span class="p">,</span> <span class="n">as_dataset</span>
 
 <span class="c1"># The reader exposes these layout fields verbatim through FCSReader.keywords.</span>
 <span class="n">_LAYOUT_KEYS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
@@ -580,10 +582,177 @@
 <span class="sd">    FCSDataset</span>
 <span class="sd">        Stored event values without gain, time, log or compensation transforms.</span>
 <span class="sd">    """</span>
-    <span class="k">with</span> <span class="n">FCSReader</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">reader</span><span class="p">:</span>
-        <span class="n">text</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"$"</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span> <span class="n">value</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">reader</span><span class="o">.</span><span class="n">keywords</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-        <span class="n">events</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">read_events</span><span class="p">()</span>
-        <span class="n">storage_dtypes</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">storage_dtypes</span>
+    <span class="k">with</span> <span class="n">FCSFile</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">acquisition</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">read</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="AcquisitionSummary">
+<a class="viewcode-back" href="../../api.html#FCSBridge.AcquisitionSummary">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AcquisitionSummary</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Primary acquisition metadata and detector descriptors in stored column order.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    version : str</span>
+<span class="sd">        File signature, for example FCS3.1.</span>
+<span class="sd">    event_count : int</span>
+<span class="sd">        Number of stored events.</span>
+<span class="sd">    channels : tuple of Channel</span>
+<span class="sd">        Ordered descriptors with marker, storage dtype and parameter keywords.</span>
+<span class="sd">    metadata : mapping of str to str</span>
+<span class="sd">        Acquisition keywords using the same normalization as read_fcs.</span>
+<span class="sd">    """</span>
+
+    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">event_count</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">channels</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Channel</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">metadata</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cytometer</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the reported instrument identifier, or None when absent."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cyt"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="FCSFile">
+<a class="viewcode-back" href="../../api.html#FCSBridge.FCSFile">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FCSFile</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Open one read-only acquisition for inspection and selective event access.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    path : path-like</span>
+<span class="sd">        Single list-mode FCS 2.0, 3.0, 3.1 or 3.2 file.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Opening reads the acquisition descriptors and maps the file. Event columns</span>
+<span class="sd">    are decoded on request. Use a context manager or call close explicitly.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span> <span class="o">=</span> <span class="n">FCSReader</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_summary</span> <span class="o">=</span> <span class="n">_acquisition_summary</span><span class="p">(</span><span class="n">reader</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">raise</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the open acquisition."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"File is closed."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc</span><span class="p">,</span> <span class="n">traceback</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Release the file mapping on exit."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+<div class="viewcode-block" id="FCSFile.close">
+<a class="viewcode-back" href="../../api.html#FCSBridge.FCSFile.close">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Release the mapping. Cached descriptors and returned arrays remain usable."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AcquisitionSummary</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Cached acquisition descriptors, available after closing the file."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_summary</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Channel</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Detector descriptions in stored column order."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">summary</span><span class="o">.</span><span class="n">channels</span>
+
+<div class="viewcode-block" id="FCSFile.read">
+<a class="viewcode-back" href="../../api.html#FCSBridge.FCSFile.read">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">channels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">drop_spillover</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Copy stored measurements and their detector descriptions.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        channels : sequence of str, optional</span>
+<span class="sd">            Distinct detector names in output order. Defaults to all columns.</span>
+<span class="sd">        drop_spillover : bool</span>
+<span class="sd">            Remove compensation metadata. When selecting channels, retaining</span>
+<span class="sd">            compensation requires every named matrix axis to remain present.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        FCSDataset</span>
+<span class="sd">            Independent measurements shaped (events, selected detectors), in</span>
+<span class="sd">            stored channel units and with the same matrix dtype as a full read.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"File is closed."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">channels</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">drop_spillover</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">FCSDataset</span><span class="p">(</span>
+                <span class="n">events</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">read_events</span><span class="p">(),</span> <span class="n">channels</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">channels</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">summary</span><span class="o">.</span><span class="n">metadata</span>
+            <span class="p">)</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">channel</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">channels</span><span class="p">]</span> <span class="k">if</span> <span class="n">channels</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">channels</span>
+        <span class="n">indices</span><span class="p">,</span> <span class="n">metadata</span> <span class="o">=</span> <span class="n">_select_columns</span><span class="p">(</span>
+            <span class="n">channels</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">channels</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">summary</span><span class="o">.</span><span class="n">metadata</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="n">names</span><span class="p">,</span> <span class="n">drop_spillover</span><span class="o">=</span><span class="n">drop_spillover</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">FCSDataset</span><span class="p">(</span>
+            <span class="n">events</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">_read_columns</span><span class="p">(</span><span class="n">indices</span><span class="o">=</span><span class="n">indices</span><span class="p">),</span>
+            <span class="n">channels</span><span class="o">=</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">channels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">],</span>
+            <span class="n">metadata</span><span class="o">=</span><span class="n">metadata</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FCSFile.iter_events">
+<a class="viewcode-back" href="../../api.html#FCSBridge.FCSFile.iter_events">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">iter_events</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">channels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">chunk_size</span><span class="o">=</span><span class="mi">50_000</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Iterate over owned blocks of raw measurements while the file is open.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        channels : sequence of str, optional</span>
+<span class="sd">            Distinct detector names in output order. Defaults to acquisition order.</span>
+<span class="sd">        chunk_size : int</span>
+<span class="sd">            Maximum number of events per block, greater than zero.</span>
+
+<span class="sd">        Yields</span>
+<span class="sd">        ------</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            Stored values shaped (events in block, selected detectors).</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"File is closed."</span><span class="p">)</span>
+        <span class="k">yield from</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">iter_events</span><span class="p">(</span><span class="n">channels</span><span class="o">=</span><span class="n">channels</span><span class="p">,</span> <span class="n">chunk_size</span><span class="o">=</span><span class="n">chunk_size</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="inspect_fcs">
+<a class="viewcode-back" href="../../api.html#FCSBridge.inspect_fcs">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">inspect_fcs</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Inspect a single acquisition without decoding event values.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    path : path-like</span>
+<span class="sd">        Single list-mode FCS file.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    AcquisitionSummary</span>
+<span class="sd">        Metadata independent of the closed file mapping.</span>
+<span class="sd">    """</span>
+    <span class="k">with</span> <span class="n">FCSFile</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">acquisition</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">summary</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_acquisition_summary</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">reader</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Extract acquisition descriptors from an open reader."""</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"$"</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span> <span class="n">value</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">reader</span><span class="o">.</span><span class="n">keywords</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
     <span class="n">parameters</span> <span class="o">=</span> <span class="p">[{}</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="s2">"par"</span><span class="p">]))]</span>
     <span class="n">metadata</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -597,7 +766,7 @@
             <span class="n">name</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"n"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"P</span><span class="si">{</span><span class="n">index</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
             <span class="n">marker</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"s"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
             <span class="n">parameters</span><span class="o">=</span><span class="n">item</span><span class="p">,</span>
-            <span class="n">storage_dtype</span><span class="o">=</span><span class="n">storage_dtypes</span><span class="p">[</span><span class="n">index</span><span class="p">],</span>
+            <span class="n">storage_dtype</span><span class="o">=</span><span class="n">reader</span><span class="o">.</span><span class="n">storage_dtypes</span><span class="p">[</span><span class="n">index</span><span class="p">],</span>
         <span class="p">)</span>
         <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span>
     <span class="p">]</span>
@@ -605,8 +774,12 @@
         <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"spill"</span><span class="p">,</span> <span class="s2">"spillover"</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">metadata</span><span class="p">:</span>
                 <span class="n">metadata</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_resolve_apogee_axes</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">channels</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">FCSDataset</span><span class="p">(</span><span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span> <span class="n">channels</span><span class="o">=</span><span class="n">channels</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="n">metadata</span><span class="p">)</span></div>
-
+    <span class="k">return</span> <span class="n">AcquisitionSummary</span><span class="p">(</span>
+        <span class="n">version</span><span class="o">=</span><span class="n">reader</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
+        <span class="n">event_count</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="s2">"tot"</span><span class="p">]),</span>
+        <span class="n">channels</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">channels</span><span class="p">),</span>
+        <span class="n">metadata</span><span class="o">=</span><span class="n">MappingProxyType</span><span class="p">(</span><span class="n">metadata</span><span class="p">),</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_apogee</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">metadata</span><span class="p">):</span>
@@ -707,30 +880,17 @@
     <span class="n">names</span> <span class="o">=</span> <span class="p">{</span><span class="n">channel</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">dataset</span><span class="o">.</span><span class="n">channels</span><span class="p">}</span>
     <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"spillover"</span><span class="p">,</span> <span class="s2">"spill"</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">metadata</span><span class="p">:</span>
-            <span class="n">parts</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
-            <span class="n">size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-            <span class="n">detectors</span> <span class="o">=</span> <span class="n">parts</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">size</span><span class="p">]</span>
-            <span class="n">coefficients</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">1</span> <span class="o">+</span> <span class="n">size</span> <span class="p">:],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-            <span class="k">if</span> <span class="p">(</span>
-                <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">detectors</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">names</span>
-                <span class="ow">and</span> <span class="n">_apogee</span><span class="p">(</span><span class="n">metadata</span><span class="o">=</span><span class="n">dataset</span><span class="o">.</span><span class="n">metadata</span><span class="p">)</span>
-                <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">axis</span><span class="o">.</span><span class="n">isascii</span><span class="p">()</span> <span class="ow">and</span> <span class="n">axis</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="n">detectors</span><span class="p">)</span>
-                <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">detectors</span><span class="p">))</span> <span class="o">==</span> <span class="n">size</span>
-                <span class="ow">and</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="mi">0</span>
-                <span class="ow">and</span> <span class="n">coefficients</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="n">size</span> <span class="o">*</span> <span class="n">size</span>
-                <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">coefficients</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">size</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">size</span><span class="p">))</span>
-            <span class="p">):</span>
-                <span class="k">del</span> <span class="n">metadata</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
-                <span class="n">omitted</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-                <span class="k">continue</span>
-            <span class="k">if</span> <span class="p">(</span>
-                <span class="n">size</span> <span class="o">&lt;</span> <span class="mi">1</span>
-                <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">detectors</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">detectors</span><span class="p">))</span>
-                <span class="ow">or</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">detectors</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">names</span>
-                <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">coefficients</span><span class="p">)</span> <span class="o">!=</span> <span class="n">size</span> <span class="o">*</span> <span class="n">size</span>
-                <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">coefficients</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
-            <span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid named spillover matrix"</span><span class="p">)</span>
+            <span class="n">detectors</span><span class="p">,</span> <span class="n">coefficients</span> <span class="o">=</span> <span class="n">_named_spillover</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">detectors</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">names</span><span class="p">:</span>
+                <span class="k">if</span> <span class="p">(</span>
+                    <span class="n">_apogee</span><span class="p">(</span><span class="n">metadata</span><span class="o">=</span><span class="n">dataset</span><span class="o">.</span><span class="n">metadata</span><span class="p">)</span>
+                    <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">axis</span><span class="o">.</span><span class="n">isascii</span><span class="p">()</span> <span class="ow">and</span> <span class="n">axis</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="n">detectors</span><span class="p">)</span>
+                    <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">detectors</span><span class="p">)))</span>
+                <span class="p">):</span>
+                    <span class="k">del</span> <span class="n">metadata</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+                    <span class="n">omitted</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid named spillover matrix"</span><span class="p">)</span>
     <span class="n">keywords</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"$NEXTDATA"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
         <span class="s2">"$MODE"</span><span class="p">:</span> <span class="s2">"L"</span><span class="p">,</span>  <span class="c1"># Also accepted in 3.2 and required by older readers.</span>

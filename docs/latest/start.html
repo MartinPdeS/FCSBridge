@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Getting started &#8212; FCSBridge 0.3.1 documentation</title>
+    <title>Getting started &#8212; FCSBridge 0.4.0 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=5869b996"></script>
+    <script src="_static/documentation_options.js?v=1437fa6d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -49,7 +49,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FCSBridge/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -530,6 +530,24 @@ or <code class="docutils literal notranslate"><span class="pre">sample.metadata<
 <p>Only the second event meets the threshold. Filtering the dataset keeps its
 channel descriptions with the selected measurements.</p>
 </section>
+<section id="inspect-and-read-one-detector">
+<h2>Inspect and read one detector<a class="headerlink" href="#inspect-and-read-one-detector" title="Link to this heading">#</a></h2>
+<p>Open the file created above with <a class="reference internal" href="api.html#FCSBridge.FCSFile" title="FCSBridge.FCSFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">FCSFile</span></code></a> to inspect its
+detectors and copy a single column. The selected dataset remains usable after
+the file closes.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSFile</span>
+
+<span class="k">with</span> <span class="n">FCSFile</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"simulation.fcs"</span><span class="p">)</span> <span class="k">as</span> <span class="n">acquisition</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">acquisition</span><span class="o">.</span><span class="n">summary</span><span class="o">.</span><span class="n">event_count</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">([</span><span class="n">channel</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">channels</span><span class="p">])</span>
+    <span class="n">selected</span> <span class="o">=</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">channels</span><span class="o">=</span><span class="p">[</span><span class="s2">"FL1-A"</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">selected</span><span class="o">.</span><span class="n">events</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The printed values are 15 and 42 in the original event order.</p>
+</section>
 </section>
 
 
@@ -581,6 +599,7 @@ channel descriptions with the selected measurements.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#write-and-read-two-events">Write and read two events</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#filter-the-event-rows">Filter the event rows</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-and-read-one-detector">Inspect and read one detector</a></li>
 </ul>
   </nav></div>
 
@@ -588,7 +607,7 @@ channel descriptions with the selected measurements.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.3.1/docs/source/start.rst">
+    <a href="https://github.com/MartinPdeS/FCSBridge/edit/v0.4.0/docs/source/start.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

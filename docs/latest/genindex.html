@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Index &#8212; FCSBridge 0.3.1 documentation</title>
+    <title>Index &#8212; FCSBridge 0.4.0 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=5869b996"></script>
+    <script src="_static/documentation_options.js?v=1437fa6d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -48,7 +48,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FCSBridge/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -452,7 +452,8 @@
 <h1 id="index">Index</h1>
 
 <div class="genindex-jumpbox">
- <a href="#C"><strong>C</strong></a>
+ <a href="#A"><strong>A</strong></a>
+ | <a href="#C"><strong>C</strong></a>
  | <a href="#E"><strong>E</strong></a>
  | <a href="#F"><strong>F</strong></a>
  | <a href="#I"><strong>I</strong></a>
@@ -463,21 +464,48 @@
  | <a href="#R"><strong>R</strong></a>
  | <a href="#S"><strong>S</strong></a>
  | <a href="#T"><strong>T</strong></a>
+ | <a href="#V"><strong>V</strong></a>
  | <a href="#W"><strong>W</strong></a>
  
 </div>
+<h2 id="A">A</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#FCSBridge.AcquisitionSummary">AcquisitionSummary (class in FCSBridge)</a>
+</li>
+  </ul></td>
+</tr></table>
+
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#FCSBridge.Channel">Channel (class in FCSBridge)</a>
 </li>
-      <li><a href="api.html#FCSBridge.FCSDataset.channels">channels (FCSDataset attribute)</a>
+      <li><a href="api.html#FCSBridge.AcquisitionSummary.channels">channels (AcquisitionSummary attribute)</a>
+
+      <ul>
+        <li><a href="api.html#FCSBridge.FCSDataset.channels">(FCSDataset attribute)</a>
 </li>
+        <li><a href="api.html#FCSBridge.FCSFile.channels">(FCSFile property)</a>
+</li>
+      </ul></li>
+      <li><a href="api.html#FCSBridge.FCSFile.close">close() (FCSFile method)</a>
+
+      <ul>
+        <li><a href="api.html#FCSBridge.FCSReader.close">(FCSReader method)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#FCSBridge.FCSReader.close">close() (FCSReader method)</a>
-</li>
       <li><a href="api.html#FCSBridge.FCSReader.column_copy">column_copy() (FCSReader method)</a>
+</li>
+      <li><a href="api.html#FCSBridge.MergeFileReport.column_indices">column_indices (MergeFileReport attribute)</a>
+</li>
+      <li><a href="api.html#FCSBridge.MergeReport.compatible">compatible (MergeReport property)</a>
+</li>
+      <li><a href="api.html#FCSBridge.MergeFileReport.conflicts">conflicts (MergeFileReport attribute)</a>
+</li>
+      <li><a href="api.html#FCSBridge.AcquisitionSummary.cytometer">cytometer (AcquisitionSummary property)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -485,10 +513,12 @@
 <h2 id="E">E</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#FCSBridge.FCSDataset.events">events (FCSDataset attribute)</a>
+      <li><a href="api.html#FCSBridge.AcquisitionSummary.event_count">event_count (AcquisitionSummary attribute)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#FCSBridge.FCSDataset.events">events (FCSDataset attribute)</a>
+</li>
       <li><a href="api.html#FCSBridge.ExportReport">ExportReport (class in FCSBridge)</a>
 </li>
   </ul></td>
@@ -499,9 +529,13 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#FCSBridge.FCSDataset">FCSDataset (class in FCSBridge)</a>
 </li>
+      <li><a href="api.html#FCSBridge.FCSFile">FCSFile (class in FCSBridge)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#FCSBridge.FCSReader">FCSReader (class in FCSBridge)</a>
+</li>
+      <li><a href="api.html#FCSBridge.MergeReport.files">files (MergeReport attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -509,12 +543,20 @@
 <h2 id="I">I</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#FCSBridge.inspect_fcs">inspect_fcs() (in module FCSBridge)</a>
+</li>
       <li><a href="api.html#FCSBridge.inspect_fcs_export">inspect_fcs_export() (in module FCSBridge)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#FCSBridge.FCSReader.iter_events">iter_events() (FCSReader method)</a>
+      <li><a href="api.html#FCSBridge.inspect_fcs_merge">inspect_fcs_merge() (in module FCSBridge)</a>
 </li>
+      <li><a href="api.html#FCSBridge.FCSFile.iter_events">iter_events() (FCSFile method)</a>
+
+      <ul>
+        <li><a href="api.html#FCSBridge.FCSReader.iter_events">(FCSReader method)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -523,10 +565,18 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#FCSBridge.Channel.marker">marker (Channel attribute)</a>
 </li>
+      <li><a href="api.html#FCSBridge.MergeFileReport">MergeFileReport (class in FCSBridge)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#FCSBridge.FCSDataset.metadata">metadata (FCSDataset attribute)</a>
+      <li><a href="api.html#FCSBridge.MergeReport">MergeReport (class in FCSBridge)</a>
 </li>
+      <li><a href="api.html#FCSBridge.AcquisitionSummary.metadata">metadata (AcquisitionSummary attribute)</a>
+
+      <ul>
+        <li><a href="api.html#FCSBridge.FCSDataset.metadata">(FCSDataset attribute)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -553,6 +603,8 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#FCSBridge.MergeFileReport.path">path (MergeFileReport attribute)</a>
+</li>
       <li><a href="api.html#FCSBridge.ExportReport.preserved">preserved (ExportReport attribute)</a>
 </li>
   </ul></td>
@@ -561,6 +613,8 @@
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#FCSBridge.FCSFile.read">read() (FCSFile method)</a>
+</li>
       <li><a href="api.html#FCSBridge.read_csv">read_csv() (in module FCSBridge)</a>
 </li>
       <li><a href="api.html#FCSBridge.FCSReader.read_events">read_events() (FCSReader method)</a>
@@ -579,11 +633,15 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#FCSBridge.FCSDataset.select_channels">select_channels() (FCSDataset method)</a>
+</li>
       <li><a href="api.html#FCSBridge.FCSDataset.select_events">select_events() (FCSDataset method)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#FCSBridge.Channel.storage_dtype">storage_dtype (Channel attribute)</a>
+</li>
+      <li><a href="api.html#FCSBridge.FCSFile.summary">summary (FCSFile property)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -592,6 +650,14 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#FCSBridge.FCSDataset.to_dataframe">to_dataframe() (FCSDataset method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="V">V</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#FCSBridge.AcquisitionSummary.version">version (AcquisitionSummary attribute)</a>
 </li>
   </ul></td>
 </tr></table>

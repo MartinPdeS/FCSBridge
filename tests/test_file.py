@@ -61,11 +61,10 @@ def test_drop_spillover_and_independent_reads(recording):
 
 def test_chunk_lifecycle(recording):
     acquisition = FCSFile(path=recording)
-    with pytest.raises(ArithmeticError):
-        with acquisition:
-            blocks = acquisition.iter_events(channels=["C", "B"], chunk_size=2)
-            first = next(blocks)
-            raise ArithmeticError
+    with pytest.raises(ArithmeticError), acquisition:
+        blocks = acquisition.iter_events(channels=["C", "B"], chunk_size=2)
+        first = next(blocks)
+        raise ArithmeticError
     acquisition.close()
     np.testing.assert_array_equal(first, [[37, 72], [23, 64]])
     with pytest.raises(RuntimeError, match="closed"):

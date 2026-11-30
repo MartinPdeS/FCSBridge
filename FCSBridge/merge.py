@@ -95,7 +95,7 @@ def inspect_fcs_merge(*, paths):
         An input cannot be opened or decoded, or fewer than two files are supplied.
     """
     if isinstance(paths, (str, bytes, Path)):
-        raise ValueError("Supply paths to at least two FCS files")
+        raise ValueError("Supply paths to at least two FCS files")  # noqa: TRY004 - public input-validation contract
     paths = tuple(Path(path) for path in paths)
     if len(paths) < 2:
         raise ValueError("Supply paths to at least two FCS files")

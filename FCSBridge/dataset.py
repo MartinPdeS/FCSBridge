@@ -162,7 +162,7 @@ def as_dataset(*, data, channels=None):
 def _select_columns(*, channels, metadata, names, drop_spillover):
     """Resolve detector indices and compensation metadata before copying event values."""
     if isinstance(names, str):
-        raise ValueError("Supply a sequence of detector names")
+        raise ValueError("Supply a sequence of detector names")  # noqa: TRY004 - public input-validation contract
     names = tuple(names)
     by_name = {channel.name: i for i, channel in enumerate(channels)}
     if len(by_name) != len(channels):

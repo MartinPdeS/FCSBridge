@@ -2,12 +2,12 @@
 
 import re
 import warnings
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
-from collections.abc import Mapping
-from types import MappingProxyType
 from tempfile import TemporaryDirectory
+from types import MappingProxyType
 import numpy as np
 from ._records import FCSReader
 from .dataset import Channel, FCSDataset, _named_spillover, _select_columns, as_dataset

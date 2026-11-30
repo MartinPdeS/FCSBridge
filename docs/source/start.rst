@@ -34,3 +34,16 @@ Filter the event rows
 
 Only the second event meets the threshold. Filtering the dataset keeps its
 channel descriptions with the selected measurements.
+
+Inspect and read one detector
+-----------------------------
+
+Open the file created above with :class:`~FCSBridge.FCSFile` to inspect its
+detectors and copy a single column. The selected dataset remains usable after
+the file closes.
+
+.. literalinclude:: ../examples/select_detector.py
+   :language: python
+   :start-after: """Read one detector from the getting-started acquisition."""
+
+The printed values are 15 and 42 in the original event order.

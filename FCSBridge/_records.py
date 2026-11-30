@@ -168,9 +168,13 @@ class FCSReader:
 
     def read_events(self):
         """Copy all events into a numerical matrix shaped (events, channels)."""
+        return self._read_columns(indices=range(len(self._masks)))
+
+    def _read_columns(self, *, indices):
+        """Copy all events for resolved detector indices in one allocation."""
         if self._records is None:
             raise RuntimeError("File is closed.")
-        return self._event_block(indices=range(len(self._masks)), start=0, count=len(self._records))
+        return self._event_block(indices=indices, start=0, count=len(self._records))
 
     def iter_events(self, *, channels=None, chunk_size=50_000):
         """Yield owned matrices in stored units, in the requested channel order.

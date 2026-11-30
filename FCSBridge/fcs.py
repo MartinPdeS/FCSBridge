@@ -5,10 +5,12 @@ import warnings
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
+from collections.abc import Mapping
+from types import MappingProxyType
 from tempfile import TemporaryDirectory
 import numpy as np
 from ._records import FCSReader
-from .dataset import Channel, FCSDataset, as_dataset
+from .dataset import Channel, FCSDataset, _named_spillover, _select_columns, as_dataset
 
 # The reader exposes these layout fields verbatim through FCSReader.keywords.
 _LAYOUT_KEYS = frozenset(
@@ -100,10 +102,158 @@ def read_fcs(*, path):
     FCSDataset
         Stored event values without gain, time, log or compensation transforms.
     """
-    with FCSReader(path=path) as reader:
-        text = {key.removeprefix("$").lower(): value for key, value in reader.keywords.items()}
-        events = reader.read_events()
-        storage_dtypes = reader.storage_dtypes
+    with FCSFile(path=path) as acquisition:
+        return acquisition.read()
+
+
+@dataclass(frozen=True, kw_only=True)
+class AcquisitionSummary:
+    """Primary acquisition metadata and detector descriptors in stored column order.
+
+    Attributes
+    ----------
+    version : str
+        File signature, for example FCS3.1.
+    event_count : int
+        Number of stored events.
+    channels : tuple of Channel
+        Ordered descriptors with marker, storage dtype and parameter keywords.
+    metadata : mapping of str to str
+        Acquisition keywords using the same normalization as read_fcs.
+    """
+
+    version: str
+    event_count: int
+    channels: tuple[Channel, ...]
+    metadata: Mapping[str, str]
+
+    @property
+    def cytometer(self):
+        """Return the reported instrument identifier, or None when absent."""
+        return self.metadata.get("cyt")
+
+
+class FCSFile:
+    """Open one read-only acquisition for inspection and selective event access.
+
+    Parameters
+    ----------
+    path : path-like
+        Single list-mode FCS 2.0, 3.0, 3.1 or 3.2 file.
+
+    Notes
+    -----
+    Opening reads the acquisition descriptors and maps the file. Event columns
+    are decoded on request. Use a context manager or call close explicitly.
+    """
+
+    def __init__(self, *, path):
+        self._reader = FCSReader(path=path)
+        try:
+            self._summary = _acquisition_summary(reader=self._reader)
+        except BaseException:
+            self.close()
+            raise
+
+    def __enter__(self):
+        """Return the open acquisition."""
+        if self._reader is None:
+            raise RuntimeError("File is closed.")
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        """Release the file mapping on exit."""
+        self.close()
+
+    def close(self):
+        """Release the mapping. Cached descriptors and returned arrays remain usable."""
+        if self._reader is not None:
+            self._reader.close()
+            self._reader = None
+
+    @property
+    def summary(self) -> AcquisitionSummary:
+        """Cached acquisition descriptors, available after closing the file."""
+        return self._summary
+
+    @property
+    def channels(self) -> tuple[Channel, ...]:
+        """Detector descriptions in stored column order."""
+        return self.summary.channels
+
+    def read(self, *, channels=None, drop_spillover=False):
+        """Copy stored measurements and their detector descriptions.
+
+        Parameters
+        ----------
+        channels : sequence of str, optional
+            Distinct detector names in output order. Defaults to all columns.
+        drop_spillover : bool
+            Remove compensation metadata. When selecting channels, retaining
+            compensation requires every named matrix axis to remain present.
+
+        Returns
+        -------
+        FCSDataset
+            Independent measurements shaped (events, selected detectors), in
+            stored channel units and with the same matrix dtype as a full read.
+        """
+        if self._reader is None:
+            raise RuntimeError("File is closed.")
+        if channels is None and not drop_spillover:
+            return FCSDataset(
+                events=self._reader.read_events(), channels=self.channels, metadata=self.summary.metadata
+            )
+        names = [channel.name for channel in self.channels] if channels is None else channels
+        indices, metadata = _select_columns(
+            channels=self.channels, metadata=self.summary.metadata, names=names, drop_spillover=drop_spillover
+        )
+        return FCSDataset(
+            events=self._reader._read_columns(indices=indices),
+            channels=[self.channels[i] for i in indices],
+            metadata=metadata,
+        )
+
+    def iter_events(self, *, channels=None, chunk_size=50_000):
+        """Iterate over owned blocks of raw measurements while the file is open.
+
+        Parameters
+        ----------
+        channels : sequence of str, optional
+            Distinct detector names in output order. Defaults to acquisition order.
+        chunk_size : int
+            Maximum number of events per block, greater than zero.
+
+        Yields
+        ------
+        numpy.ndarray
+            Stored values shaped (events in block, selected detectors).
+        """
+        if self._reader is None:
+            raise RuntimeError("File is closed.")
+        yield from self._reader.iter_events(channels=channels, chunk_size=chunk_size)
+
+
+def inspect_fcs(*, path):
+    """Inspect a single acquisition without decoding event values.
+
+    Parameters
+    ----------
+    path : path-like
+        Single list-mode FCS file.
+
+    Returns
+    -------
+    AcquisitionSummary
+        Metadata independent of the closed file mapping.
+    """
+    with FCSFile(path=path) as acquisition:
+        return acquisition.summary
+
+
+def _acquisition_summary(*, reader):
+    """Extract acquisition descriptors from an open reader."""
+    text = {key.removeprefix("$").lower(): value for key, value in reader.keywords.items()}
     parameters = [{} for _ in range(int(text["par"]))]
     metadata = {}
     for key, value in text.items():
@@ -117,7 +267,7 @@ def read_fcs(*, path):
             name=item.pop("n", f"P{index + 1}"),
             marker=item.pop("s", ""),
             parameters=item,
-            storage_dtype=storage_dtypes[index],
+            storage_dtype=reader.storage_dtypes[index],
         )
         for index, item in enumerate(parameters)
     ]
@@ -125,7 +275,12 @@ def read_fcs(*, path):
         for key in ("spill", "spillover"):
             if key in metadata:
                 metadata[key] = _resolve_apogee_axes(value=metadata[key], names=[c.name for c in channels])
-    return FCSDataset(events=events, channels=channels, metadata=metadata)
+    return AcquisitionSummary(
+        version=reader.version,
+        event_count=int(text["tot"]),
+        channels=tuple(channels),
+        metadata=MappingProxyType(metadata),
+    )
 
 
 def _apogee(*, metadata):
@@ -220,30 +375,17 @@ def _export_layout(*, dataset, version, cytometer, preserve_dtype):
     names = {channel.name for channel in dataset.channels}
     for key in ("spillover", "spill"):
         if key in metadata:
-            parts = metadata[key].split(",")
-            size = int(parts[0])
-            detectors = parts[1 : 1 + size]
-            coefficients = np.asarray(parts[1 + size :], dtype=float)
-            if (
-                not set(detectors) <= names
-                and _apogee(metadata=dataset.metadata)
-                and all(axis.isascii() and axis.isdigit() for axis in detectors)
-                and len(set(detectors)) == size
-                and size > 0
-                and coefficients.size == size * size
-                and np.array_equal(coefficients.reshape(size, size), np.eye(size))
-            ):
-                del metadata[key]
-                omitted.add(key)
-                continue
-            if (
-                size < 1
-                or len(detectors) != len(set(detectors))
-                or not set(detectors) <= names
-                or len(coefficients) != size * size
-                or not np.isfinite(coefficients).all()
-            ):
-                raise ValueError("Invalid named spillover matrix")
+            detectors, coefficients = _named_spillover(value=metadata[key])
+            if not set(detectors) <= names:
+                if (
+                    _apogee(metadata=dataset.metadata)
+                    and all(axis.isascii() and axis.isdigit() for axis in detectors)
+                    and np.array_equal(coefficients, np.eye(len(detectors)))
+                ):
+                    del metadata[key]
+                    omitted.add(key)
+                else:
+                    raise ValueError("Invalid named spillover matrix")
     keywords = {
         "$NEXTDATA": 0,
         "$MODE": "L",  # Also accepted in 3.2 and required by older readers.

@@ -95,6 +95,29 @@ class FCSDataset:
             raise ValueError("Expected one boolean per event")
         return FCSDataset(events=self.events[mask], channels=self.channels, metadata=self.metadata)
 
+    def select_channels(self, *, names, drop_spillover=False):
+        """Copy a subset of columns in the requested order, in their stored units.
+
+        Parameters
+        ----------
+        names : sequence of str
+            One or more distinct detector names.
+        drop_spillover : bool
+            Explicitly discard spill and spillover keywords. By default every
+            compensation axis must remain in the selected channels.
+
+        Returns
+        -------
+        FCSDataset
+            All events and the selected detector descriptions in column order.
+        """
+        indices, metadata = _select_columns(
+            channels=self.channels, metadata=self.metadata, names=names, drop_spillover=drop_spillover
+        )
+        return FCSDataset(
+            events=self.events[:, indices], channels=[self.channels[i] for i in indices], metadata=metadata
+        )
+
     def reorder_channels(self, *, names):
         """Reorder measurements and the associated channel descriptions together.
 
@@ -134,3 +157,42 @@ def as_dataset(*, data, channels=None):
     if channels is None or isinstance(channels, str):
         raise ValueError("Supply ordered channel names for an array")
     return FCSDataset(events=data, channels=[Channel(name=name) for name in channels])
+
+
+def _select_columns(*, channels, metadata, names, drop_spillover):
+    """Resolve detector indices and compensation metadata before copying event values."""
+    if isinstance(names, str):
+        raise ValueError("Supply a sequence of detector names")
+    names = tuple(names)
+    by_name = {channel.name: i for i, channel in enumerate(channels)}
+    if len(by_name) != len(channels):
+        raise ValueError("Named reads require unique detector names")
+    if not names or len(names) != len(set(names)) or not set(names) <= by_name.keys():
+        raise ValueError("Supply one or more distinct existing detector names")
+    metadata = dict(metadata)
+    for key in ("spill", "spillover"):
+        if key in metadata:
+            if drop_spillover is True:
+                del metadata[key]
+            else:
+                axes, _ = _named_spillover(value=metadata[key])
+                missing = set(axes).difference(names)
+                if missing:
+                    raise ValueError(
+                        f"{key} requires {sorted(missing)}; pass drop_spillover=True to discard"
+                    )
+    indices = [by_name[name] for name in names]
+    return indices, metadata
+
+
+def _named_spillover(*, value):
+    """Decode named axes and finite coefficients in their original axis order."""
+    fields = value.split(",")
+    size = int(fields[0])
+    axes = tuple(fields[1 : size + 1])
+    if size < 1 or len(fields) != 1 + size + size**2 or len(set(axes)) != size or "" in axes:
+        raise ValueError("Invalid named spillover matrix")
+    matrix = np.asarray(fields[size + 1 :], dtype=float).reshape(size, size)
+    if not np.isfinite(matrix).all():
+        raise ValueError("Invalid named spillover coefficients")
+    return axes, matrix

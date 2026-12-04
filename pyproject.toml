@@ -19,10 +19,10 @@ Repository = "https://github.com/MartinPdeS/FCSBridge"
 Documentation = "https://martinpdes.github.io/FCSBridge/"
 
 [project.optional-dependencies]
-release = ["martinpdes-maintenance==0.2.4"]
-testing = ["martinpdes-maintenance[testing]==0.2.4"]
-documentation = ["MartinPdeS-docs==0.6.1"]
-dev = ["martinpdes-maintenance[quality]==0.2.4"]
+release = ["martinpdes-maintenance"]
+testing = ["martinpdes-maintenance[testing]"]
+documentation = ["MartinPdeS-docs"]
+dev = ["martinpdes-maintenance[quality]"]
 
 [tool.setuptools]
 packages = ["FCSBridge"]
@@ -35,4 +35,4 @@ citation = "CITATION.cff"
 zenodo = ".zenodo.json"
 
 [dependency-groups]
-readme = ["martinpdes-maintenance==0.2.4"]
+readme = ["martinpdes-maintenance"]

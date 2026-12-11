@@ -8,7 +8,7 @@ globals().update(
         package="FCSBridge",
         repository="MartinPdeS/FCSBridge",
         include_gallery=False,
-        html_theme_options={"check_switcher": False},
+        html_theme_options={"logo": {"image_dark": "_static/logo-dark.svg"}, "check_switcher": False},
         version="auto",
         logo="_static/logo.svg",
         logo_text="",

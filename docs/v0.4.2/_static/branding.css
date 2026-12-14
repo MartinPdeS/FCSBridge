@@ -1,0 +1,6 @@
+.navbar-brand img.logo__image {
+    width: 8.8rem;
+    height: 2rem;
+    object-fit: contain;
+    filter: none !important;
+}
